@@ -84,7 +84,7 @@ Decision 132. Settings that are not secret are in `web/apphosting.yaml` (one ser
    npx firebase-tools apphosting:backends:create --project avanilands \
      --backend avanilands-web --primary-region asia-southeast1 --root-dir web
    ```
-   Connect GitHub (`learnersamba/avanilands`, branch `main`, automatic rollouts **on**) when asked. Singapore is the nearest App Hosting region (no Mumbai yet). The first rollout takes a few minutes; it prints the test address (`https://avanilands-web--avanilands.asia-southeast1.hosted.app`).
+   Connect GitHub (`learnersamba/avanilands`, branch `main`) when asked. Then turn **automatic rollouts off** (console → App Hosting → avanilands-web → Settings → Deployment): the website is deployed by hand with `tool/deploy_web.sh`. Singapore is the nearest App Hosting region (no Mumbai yet). The first rollout takes a few minutes; it prints the test address (`https://avanilands-web--avanilands.asia-southeast1.hosted.app`).
 4. On the test address: properties show, and a change in the admin panel (e.g. a price) shows on the website within seconds.
 5. Firebase console → **App Hosting → avanilands-web → Settings → Domains → Add custom domain**: `avanilands.in`, then `www.avanilands.in` (the website itself redirects `www` to `avanilands.in`). Add the records it shows in GoDaddy (step 9); HTTPS follows automatically.
 
@@ -162,7 +162,7 @@ Run on staging, then on production (production: only steps that don't create tes
 ## Updating later
 
 - Database changes: `supabase db push` (staging first).
-- Website: App Hosting builds and rolls out automatically on every push to `main` (console → App Hosting → Rollouts).
+- Website: `tool/deploy_web.sh` — checks you're on `main` with nothing uncommitted in `web/`, runs the website tests, pushes `main` and starts an App Hosting rollout (~5–8 minutes; console → App Hosting → Rollouts). Automatic rollouts are off, so a push alone does not deploy.
 - Switching a feature back on (decision 132): set it to `true` in `web/src/lib/features.ts` and/or `admin/lib/core/features.dart`, push, and redeploy the admin; for customer accounts also turn Supabase sign-ups on (step 1.3).
 - Admin: `tool/deploy_admin.sh admin/env/production.json` (step 6.3).
 - Edge Function changes: `supabase functions deploy invite-admin`.

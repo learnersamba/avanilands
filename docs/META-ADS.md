@@ -51,7 +51,7 @@ npx firebase-tools apphosting:secrets:set meta-capi-access-token --project avani
 ```
 Then in `web/apphosting.yaml` uncomment `NEXT_PUBLIC_META_PIXEL_ID` (with the id) and
 `META_CAPI_ACCESS_TOKEN`. For the first test also uncomment `META_TEST_EVENT_CODE` with the code from
-**Events Manager → Test events**. Push to `main` (App Hosting rolls out automatically).
+**Events Manager → Test events**. Deploy the website with `tool/deploy_web.sh`.
 
 ### 4. Privacy policy (Super Admin + legal advisor)
 The new policy (DPDP Act, 2023; Meta advertising) is already published if the old one was never
