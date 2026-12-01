@@ -17,7 +17,7 @@ export function PageHero({
 }) {
   return (
     <section className="bg-contours bg-forest-dark text-white">
-      <Container className="py-14 sm:py-20">
+      <Container className="py-10 sm:py-14 lg:py-16">
         {crumbs.length > 0 && (
           <nav aria-label="Breadcrumb" className="mb-4 text-sm text-white/70">
             <ol className="flex flex-wrap items-center gap-2">

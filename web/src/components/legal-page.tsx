@@ -18,7 +18,7 @@ export async function LegalPage({
         title={content.title}
         crumbs={[{ href: path, label: content.title }]}
       />
-      <Container className="max-w-3xl py-14">
+      <Container className="max-w-3xl py-10 sm:py-14">
         {!content.final && (
           <p className="rounded-xl bg-sand-light/60 px-4 py-3 text-sm text-forest-dark">
             Draft text — to be replaced with the final wording from the

@@ -30,7 +30,7 @@ export function FaqView({ faqs }: { faqs: Faq[] }) {
         subtitle="Can't find your answer? Call or WhatsApp us — we're happy to help."
         crumbs={[{ href: "/faq", label: "Questions" }]}
       />
-      <Container className="max-w-3xl py-14">
+      <Container className="max-w-3xl py-10 sm:py-14">
         <FaqList
           items={faqs.map((faq) => ({
             q:

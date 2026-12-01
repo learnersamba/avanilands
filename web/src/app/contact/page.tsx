@@ -23,7 +23,7 @@ export default async function ContactPage() {
         subtitle="Ask about any property or arrange a site visit. We reply the same working day."
         crumbs={[{ href: "/contact", label: "Contact" }]}
       />
-      <Container className="grid gap-10 py-14 lg:grid-cols-2">
+      <Container className="grid gap-10 py-10 sm:py-14 lg:grid-cols-2">
         <div className="space-y-4">
           {settings.phone && (
             <ContactRow icon={<Phone />} title="Call us">

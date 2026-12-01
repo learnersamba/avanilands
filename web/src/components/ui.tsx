@@ -1,6 +1,18 @@
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 
+/**
+ * Vertical space for a page section, the same on every page: smaller on
+ * phones so short pages don't need long scrolling.
+ */
+export const sectionY = "py-12 sm:py-16 lg:py-20";
+
+/** Space between a section heading and what follows it. */
+export const headingGap = "mt-8 sm:mt-10";
+
+/** Space around the main content of an inner page (under its page hero). */
+export const pageY = "py-10 sm:py-14";
+
 export function Container({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <div className={`mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 ${className}`}>{children}</div>;
 }

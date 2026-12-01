@@ -8,7 +8,7 @@ import { digits, whatsappLink } from "@/lib/format";
 export async function ContactBand() {
   const settings = await getSiteSettings();
   return (
-    <section className="bg-contours bg-forest py-20 text-white" aria-labelledby="contact-band-title">
+    <section className="bg-contours bg-forest py-12 text-white sm:py-16" aria-labelledby="contact-band-title">
       <Container className="flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
         <div className="max-w-xl">
           <h2 id="contact-band-title" className="font-serif text-[2rem] leading-tight sm:text-[2.6rem]">

@@ -20,7 +20,7 @@ export default async function LocationsPage() {
         subtitle="Every location below has land owned and verified by us."
         crumbs={[{ href: "/locations", label: "Locations" }]}
       />
-      <Container className="space-y-6 py-14">
+      <Container className="space-y-6 py-10 sm:py-14">
         {locations.map((location) => (
           <section
             key={location.id}

@@ -474,7 +474,7 @@ async function PropertyContent({ params }: { params: Promise<{ slug: string }> }
       </Container>
 
       {related.length > 0 && (
-        <section className="border-t border-line bg-white py-14" aria-labelledby="related-title">
+        <section className="border-t border-line bg-white py-10 sm:py-14" aria-labelledby="related-title">
           <Container>
             <h2 id="related-title" className="font-serif text-3xl text-forest">Similar land</h2>
             <div className="mt-8">

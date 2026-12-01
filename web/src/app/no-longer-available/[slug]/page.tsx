@@ -31,7 +31,7 @@ async function Content({ params }: { params: Promise<{ slug: string }> }) {
   });
   return (
     <>
-      <Container className="py-16 text-center">
+      <Container className="py-10 text-center sm:py-14">
         <p className="font-medium text-sand-dark">No longer available</p>
         <h1 className="mx-auto mt-4 max-w-2xl font-serif text-3xl text-forest sm:text-4xl">{route.title}</h1>
         <p className="mx-auto mt-4 max-w-xl text-ink/75">
@@ -46,7 +46,7 @@ async function Content({ params }: { params: Promise<{ slug: string }> }) {
         </div>
       </Container>
       {related.length > 0 && (
-        <section className="border-t border-line bg-white py-14" aria-labelledby="similar-title">
+        <section className="border-t border-line bg-white py-10 sm:py-14" aria-labelledby="similar-title">
           <Container>
             <h2 id="similar-title" className="font-serif text-3xl text-forest">
               Similar land
