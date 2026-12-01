@@ -216,6 +216,12 @@ class _EditorState extends ConsumerState<_Editor> {
                     onChanged: _refresh,
                   ),
           ),
+          if (detail != null)
+            VideosManager(
+              key: _videosKey,
+              propertyId: detail.id,
+              onChanged: _refresh,
+            ),
           const _Divider(
             title: 'More details',
             subtitle: 'Optional. Add these now or later; buyers see them on the website.',
@@ -224,7 +230,7 @@ class _EditorState extends ConsumerState<_Editor> {
           LegalSection(form: _form),
           HighlightsSection(form: _form, amenities: amenities),
           NearbySection(form: _form),
-          if (detail != null) _media(detail.id),
+          if (detail != null) _documents(detail.id),
           NotesSection(form: _form),
           SeoSection(form: _form, everPublished: fields?.publishedAt != null),
           if (detail != null) ...[
@@ -324,12 +330,12 @@ class _EditorState extends ConsumerState<_Editor> {
   final _videosKey = GlobalKey();
   final _documentsKey = GlobalKey();
 
-  Widget _media(String propertyId) => OptionalPanel(
-    icon: Icons.video_library_outlined,
-    title: 'Videos and documents',
-    subtitle: 'YouTube walkthroughs, layout plans and approval copies.',
+  Widget _documents(String propertyId) => OptionalPanel(
+    icon: Icons.description_outlined,
+    title: 'Documents',
+    subtitle: 'Brochure, layout plan, approval and title copies.',
     child: Theme(
-      // The managers draw their own cards; flatten them inside the panel.
+      // The manager draws its own card; flatten it inside the panel.
       data: Theme.of(context).copyWith(
         cardTheme: const CardThemeData(
           elevation: 0,
@@ -340,21 +346,10 @@ class _EditorState extends ConsumerState<_Editor> {
           ),
         ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          VideosManager(
-            key: _videosKey,
-            propertyId: propertyId,
-            onChanged: _refresh,
-          ),
-          const SizedBox(height: 16),
-          DocumentsManager(
-            key: _documentsKey,
-            propertyId: propertyId,
-            onChanged: _refresh,
-          ),
-        ],
+      child: DocumentsManager(
+        key: _documentsKey,
+        propertyId: propertyId,
+        onChanged: _refresh,
       ),
     ),
   );
@@ -735,7 +730,7 @@ class _PhotosLater extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           const Text(
-            'Save the draft first, then add photos here.',
+            'Save the draft first, then add photos and YouTube videos here.',
             textAlign: TextAlign.center,
             style: TextStyle(color: BrandColors.muted),
           ),

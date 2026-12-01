@@ -10,6 +10,7 @@ import '../../core/widgets/common.dart';
 import 'media_repository.dart';
 import 'media_rules.dart';
 import 'upload_progress.dart';
+import 'youtube_player.dart';
 
 /// Videos of one property: YouTube links (recommended, decision 20) or MP4
 /// uploads up to 50 MB. The main video is shown first on the website.
@@ -142,6 +143,16 @@ class _VideosManagerState extends ConsumerState<VideosManager> {
             {for (final v in videos) v.id: v.sortOrder},
           ),
         );
+      case 'play':
+        if (video.isYoutube) {
+          await showYoutubePlayer(
+            context,
+            videoId: video.youtubeId!,
+            title: video.title ?? 'YouTube video',
+          );
+        } else {
+          openInNewTab(_repository.publicUrl(mediaBucket, video.storagePath!));
+        }
       case 'open':
         openInNewTab(
           video.isYoutube
@@ -170,12 +181,13 @@ class _VideosManagerState extends ConsumerState<VideosManager> {
   @override
   Widget build(BuildContext context) {
     final async = ref.watch(propertyVideosProvider(widget.propertyId));
+    final count = async.value?.length ?? 0;
     return SectionCard(
-      title: 'Videos',
+      title: count == 0 ? 'Videos' : 'Videos ($count)',
       trailing: Wrap(
         spacing: 8,
         children: [
-          OutlinedButton.icon(
+          FilledButton.icon(
             onPressed: _busy ? null : _addYoutube,
             icon: const Icon(Icons.smart_display_outlined, size: 18),
             label: const Text('Add YouTube link'),
@@ -197,10 +209,11 @@ class _VideosManagerState extends ConsumerState<VideosManager> {
             Features.videoUploads
                 ? 'YouTube is recommended (unlisted is fine): it is free and plays smoothly on phones. '
                       'MP4 uploads are limited to 50 MB.'
-                : 'Add videos as YouTube links (unlisted is fine): free, and they play smoothly on phones.',
+                : 'Upload the video to YouTube (unlisted is fine), then paste its link here. '
+                      'Every video shows on the property page; the main one plays first.',
             style: Theme.of(context).textTheme.bodySmall,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
           if (_upload != null)
             UploadQueueView(
               items: [_upload!],
@@ -212,83 +225,208 @@ class _VideosManagerState extends ConsumerState<VideosManager> {
             onRetry: () =>
                 ref.invalidate(propertyVideosProvider(widget.propertyId)),
             data: (videos) => videos.isEmpty
-                ? const EmptyState(
-                    icon: Icons.videocam_off_outlined,
-                    message: 'No videos.',
-                  )
-                : Column(
-                    children: [
-                      for (var i = 0; i < videos.length; i++)
-                        ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          leading: ClipRRect(
-                            borderRadius: BorderRadius.circular(6),
-                            child: videos[i].isYoutube
-                                ? Image.network(
-                                    'https://img.youtube.com/vi/${videos[i].youtubeId}/mqdefault.jpg',
-                                    width: 96,
-                                    height: 54,
-                                    fit: BoxFit.cover,
-                                    errorBuilder: (_, _, _) =>
-                                        const _VideoIcon(),
-                                  )
-                                : const _VideoIcon(),
-                          ),
-                          title: Text(
-                            videos[i].title ??
-                                (videos[i].isYoutube
-                                    ? 'YouTube video'
-                                    : 'Uploaded video'),
-                          ),
-                          subtitle: Text(
-                            videos[i].isYoutube
-                                ? 'YouTube · ${videos[i].youtubeId}'
-                                : 'MP4 file',
-                          ),
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              if (videos[i].isPrimary)
-                                const Pill(
-                                  label: 'Main video',
-                                  color: BrandColors.sand,
-                                ),
-                              PopupMenuButton<String>(
-                                tooltip: 'Video actions',
-                                enabled: !_busy,
-                                onSelected: (action) =>
+                ? _EmptyVideos(onAdd: _busy ? null : _addYoutube)
+                : LayoutBuilder(
+                    builder: (context, constraints) {
+                      final columns = constraints.maxWidth >= 720
+                          ? 3
+                          : (constraints.maxWidth >= 440 ? 2 : 1);
+                      const gap = 16.0;
+                      final width =
+                          (constraints.maxWidth - gap * (columns - 1)) /
+                          columns;
+                      return Wrap(
+                        spacing: gap,
+                        runSpacing: gap,
+                        children: [
+                          for (var i = 0; i < videos.length; i++)
+                            SizedBox(
+                              width: width,
+                              child: _VideoTile(
+                                video: videos[i],
+                                busy: _busy,
+                                first: i == 0,
+                                last: i == videos.length - 1,
+                                onAction: (action) =>
                                     _onAction(videos, i, action),
-                                itemBuilder: (_) => [
-                                  if (!videos[i].isPrimary)
-                                    const PopupMenuItem(
-                                      value: 'primary',
-                                      child: Text('Make main video'),
-                                    ),
-                                  if (i > 0)
-                                    const PopupMenuItem(
-                                      value: 'up',
-                                      child: Text('Move up'),
-                                    ),
-                                  if (i < videos.length - 1)
-                                    const PopupMenuItem(
-                                      value: 'down',
-                                      child: Text('Move down'),
-                                    ),
-                                  const PopupMenuItem(
-                                    value: 'open',
-                                    child: Text('Watch'),
-                                  ),
-                                  const PopupMenuItem(
-                                    value: 'delete',
-                                    child: Text('Remove'),
-                                  ),
-                                ],
                               ),
-                            ],
-                          ),
+                            ),
+                        ],
+                      );
+                    },
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EmptyVideos extends StatelessWidget {
+  const _EmptyVideos({required this.onAdd});
+
+  final VoidCallback? onAdd;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+    onTap: onAdd,
+    borderRadius: BorderRadius.circular(16),
+    child: Container(
+      padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 20),
+      decoration: BoxDecoration(
+        color: BrandColors.cream,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: BrandColors.line),
+      ),
+      child: const Column(
+        children: [
+          Icon(
+            Icons.smart_display_outlined,
+            size: 36,
+            color: BrandColors.forest,
+          ),
+          SizedBox(height: 10),
+          Text('No videos yet', style: TextStyle(fontWeight: FontWeight.w600)),
+          SizedBox(height: 4),
+          Text(
+            'A short drone or walkthrough video helps buyers decide before a visit.',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: BrandColors.muted, fontSize: 13),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// One video as a thumbnail card with its actions.
+class _VideoTile extends StatelessWidget {
+  const _VideoTile({
+    required this.video,
+    required this.busy,
+    required this.first,
+    required this.last,
+    required this.onAction,
+  });
+
+  final PropertyVideo video;
+  final bool busy;
+  final bool first;
+  final bool last;
+  final ValueChanged<String> onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final title =
+        video.title ?? (video.isYoutube ? 'YouTube video' : 'Uploaded video');
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: video.isPrimary ? BrandColors.sand : BrandColors.line,
+          width: video.isPrimary ? 2 : 1,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AspectRatio(
+            aspectRatio: 16 / 9,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                if (video.isYoutube)
+                  youtubeThumbnail(
+                    video.youtubeId!,
+                    fallback: const _VideoIcon(),
+                  )
+                else
+                  const _VideoIcon(),
+                Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: () => onAction('play'),
+                    child: Center(
+                      child: Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          color: BrandColors.forest.withValues(alpha: 0.9),
+                          shape: BoxShape.circle,
                         ),
+                        child: const Icon(
+                          Icons.play_arrow_rounded,
+                          color: Colors.white,
+                          size: 28,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                if (video.isPrimary)
+                  const Positioned(
+                    left: 8,
+                    top: 8,
+                    child: Pill(label: 'Main video', color: BrandColors.sand),
+                  ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      Text(
+                        video.isYoutube ? 'YouTube' : 'MP4 file',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: BrandColors.muted,
+                        ),
+                      ),
                     ],
                   ),
+                ),
+                PopupMenuButton<String>(
+                  tooltip: 'Video actions',
+                  enabled: !busy,
+                  onSelected: onAction,
+                  itemBuilder: (_) => [
+                    if (!video.isPrimary)
+                      const PopupMenuItem(
+                        value: 'primary',
+                        child: Text('Make main video'),
+                      ),
+                    if (!first)
+                      const PopupMenuItem(value: 'up', child: Text('Move up')),
+                    if (!last)
+                      const PopupMenuItem(
+                        value: 'down',
+                        child: Text('Move down'),
+                      ),
+                    const PopupMenuItem(value: 'play', child: Text('Play')),
+                    PopupMenuItem(
+                      value: 'open',
+                      child: Text(
+                        video.isYoutube ? 'Open on YouTube' : 'Open file',
+                      ),
+                    ),
+                    const PopupMenuItem(value: 'delete', child: Text('Remove')),
+                  ],
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -301,8 +439,6 @@ class _VideoIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    width: 96,
-    height: 54,
     color: BrandColors.line,
     child: const Icon(Icons.movie_outlined, color: BrandColors.sold),
   );
@@ -369,11 +505,7 @@ class _YoutubeDialogState extends State<_YoutubeDialog> {
               if (id != null)
                 ClipRRect(
                   borderRadius: BorderRadius.circular(8),
-                  child: Image.network(
-                    'https://img.youtube.com/vi/$id/mqdefault.jpg',
-                    height: 140,
-                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                  ),
+                  child: youtubeThumbnail(id, height: 140, fit: BoxFit.contain),
                 ),
             ],
           ),

@@ -20,7 +20,7 @@ flutter build web --release --no-web-resources-cdn --dart-define-from-file="$env
 csp="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; \
 img-src 'self' data: blob: $supabase_url https://*.tile.openstreetmap.org https://tile.openstreetmap.org https://img.youtube.com; \
 font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' $supabase_url $realtime_url https://fonts.gstatic.com https://tile.openstreetmap.org; media-src 'self' blob: $supabase_url; \
-worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+worker-src 'self' blob:; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 
 cat > build/web/_headers <<HEADERS
 /*

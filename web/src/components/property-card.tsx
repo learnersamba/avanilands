@@ -1,4 +1,4 @@
-import { ArrowRight, BadgeCheck, MapPin, Ruler, Star } from "lucide-react";
+import { ArrowRight, BadgeCheck, MapPin, Play, Ruler, Star } from "lucide-react";
 import Link from "next/link";
 
 import { SaveButton } from "@/components/account/save-button";
@@ -61,6 +61,11 @@ export function PropertyCard({
             {property.is_featured && (
               <span className="inline-flex items-center gap-1 rounded-full bg-forest-dark/90 px-2.5 py-1 font-heading text-[11px] font-semibold text-sand">
                 <Star className="h-3 w-3 fill-sand text-sand" aria-hidden /> Featured
+              </span>
+            )}
+            {property.has_video && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-ink/75 px-2.5 py-1 font-heading text-[11px] font-semibold text-white backdrop-blur">
+                <Play className="h-3 w-3 fill-current" aria-hidden /> Video
               </span>
             )}
           </div>
