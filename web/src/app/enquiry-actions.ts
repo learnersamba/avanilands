@@ -8,7 +8,7 @@ import { env } from "@/lib/env";
 import { recordLead } from "@/lib/lead-tracking";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { currentCustomer } from "@/lib/supabase/server";
-import { verifyTurnstile } from "@/lib/turnstile";
+import { BOT_CHECK_FAILED_MESSAGE, botCheckUnavailableMessage, verifyTurnstile } from "@/lib/turnstile";
 import { hashIp, visitorIp } from "@/lib/visitor";
 
 /**
@@ -55,10 +55,12 @@ export async function submitEnquiry(_previous: EnquiryState, form: FormData): Pr
 
   const ip = await visitorIp();
   const token = form.get("cf-turnstile-response");
-  if (!(await verifyTurnstile(typeof token === "string" ? token : null, ip))) {
+  const botCheck = await verifyTurnstile(typeof token === "string" ? token : null, ip);
+  if (botCheck !== "passed") {
     return {
       status: "error",
-      message: "We couldn't confirm you're not a robot. Please wait a moment and try again.",
+      message:
+        botCheck === "unavailable" ? botCheckUnavailableMessage(await getSiteSettings()) : BOT_CHECK_FAILED_MESSAGE,
       fieldErrors: {},
       values,
     };

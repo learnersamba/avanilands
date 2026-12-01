@@ -1,4 +1,6 @@
 import type { NextConfig } from "next";
+import { PHASE_PRODUCTION_BUILD } from "next/constants";
+import { turnstileSiteKeyProblem } from "./src/lib/turnstile-config";
 
 const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 const isDev = process.env.NODE_ENV !== "production";
@@ -109,4 +111,27 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+/**
+ * Production builds stop when the Turnstile site key is missing: without it
+ * every enquiry and site-visit request is refused, and the key is built into
+ * the page code, so it can't be fixed without a new build anyway. Set
+ * ALLOW_MISSING_TURNSTILE=1 to build anyway (for example a local test build).
+ * A testing key only warns, so local `next build` with .env.local still works.
+ * The secret key is runtime-only on App Hosting; src/instrumentation.ts
+ * checks it when the server starts.
+ */
+function checkProductionBuild() {
+  const problem = turnstileSiteKeyProblem({ siteKey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY });
+  if (!problem) return;
+  const testKey = Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim());
+  if (testKey || process.env.ALLOW_MISSING_TURNSTILE === "1") {
+    console.warn(`\n⚠  ${problem}\n`);
+    return;
+  }
+  throw new Error(`\n\nBuild stopped: ${problem}\nSet ALLOW_MISSING_TURNSTILE=1 to build anyway.\n`);
+}
+
+export default function config(phase: string): NextConfig {
+  if (phase === PHASE_PRODUCTION_BUILD) checkProductionBuild();
+  return nextConfig;
+}

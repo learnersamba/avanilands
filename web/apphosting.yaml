@@ -34,10 +34,14 @@ env:
     value: Avanilands <enquiries@avanilands.in>
     availability: [RUNTIME]
   # Public keys of outside services, filled in when the accounts exist
-  # (until then forms refuse submissions in production and maps use OSM).
-  # - variable: NEXT_PUBLIC_TURNSTILE_SITE_KEY
-  #   value: <site key>
-  #   availability: [BUILD, RUNTIME]
+  # (until then maps use OSM). Production builds STOP while
+  # NEXT_PUBLIC_TURNSTILE_SITE_KEY is unset (next.config.ts), because without
+  # it every enquiry and site-visit request is refused.
+  # Cloudflare Turnstile widget "Avanilands website forms" (hostname
+  # avanilands.in, covers www too). The site key is public.
+  - variable: NEXT_PUBLIC_TURNSTILE_SITE_KEY
+    value: 0x4AAAAAAGbVcKTB33_YdQOC
+    availability: [BUILD, RUNTIME]
   # - variable: NEXT_PUBLIC_MAP_TILE_URL
   #   value: https://api.maptiler.com/maps/streets-v2/{z}/{x}/{y}.png?key=<key>
   #   availability: [BUILD, RUNTIME]
@@ -67,9 +71,9 @@ env:
     secret: cron-secret
     availability: [RUNTIME]
   # Uncomment once each account exists and its secret is set:
-  # - variable: TURNSTILE_SECRET_KEY
-  #   secret: turnstile-secret-key
-  #   availability: [RUNTIME]
+  - variable: TURNSTILE_SECRET_KEY
+    secret: turnstile-secret-key
+    availability: [RUNTIME]
   # - variable: RESEND_API_KEY
   #   secret: resend-api-key
   #   availability: [RUNTIME]
