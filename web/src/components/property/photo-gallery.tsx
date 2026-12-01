@@ -1,82 +1,15 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Images, Play, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Images, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 export type GalleryPhoto = { id: string; thumb: string; medium: string; large: string; alt: string };
 
-/** A property video, shown in the gallery next to the photos (main one first). */
-export type GalleryVideo = {
-  id: string;
-  title: string;
-  /** Set for YouTube videos; they play right in the gallery. */
-  youtubeId: string | null;
-  /** Shown behind the play button when there is no YouTube thumbnail. */
-  poster?: string;
-};
-
-/** The gallery has room for this many videos; the rest are listed further down. */
-const galleryVideos = 2;
-
-/** A video in a gallery cell: thumbnail first, YouTube's player once tapped. */
-function VideoTile({ video, more = 0, className = "" }: { video: GalleryVideo; more?: number; className?: string }) {
-  const [playing, setPlaying] = useState(false);
-  return (
-    <div className={`relative overflow-hidden rounded-xl bg-ink ${className}`}>
-      {playing && video.youtubeId ? (
-        <iframe
-          src={`https://www.youtube-nocookie.com/embed/${video.youtubeId}?autoplay=1&rel=0&modestbranding=1`}
-          title={video.title}
-          allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
-          allowFullScreen
-          className="absolute inset-0 h-full w-full"
-        />
-      ) : (
-        <button
-          type="button"
-          onClick={() => (video.youtubeId ? setPlaying(true) : document.getElementById("videos")?.scrollIntoView())}
-          className="group absolute inset-0 block h-full w-full"
-          aria-label={`Play video: ${video.title}`}
-        >
-          {(video.youtubeId || video.poster) && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={video.youtubeId ? `https://i.ytimg.com/vi/${video.youtubeId}/hqdefault.jpg` : video.poster}
-              alt=""
-              loading="lazy"
-              className="h-full w-full object-cover opacity-80 transition duration-500 group-hover:scale-[1.03] group-hover:opacity-100"
-            />
-          )}
-          <span className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" aria-hidden />
-          <span className="absolute left-1/2 top-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-forest/90 text-white shadow-lg ring-4 ring-white/20 transition-transform group-hover:scale-110">
-            <Play className="ml-1 h-6 w-6 fill-current" aria-hidden />
-          </span>
-          <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-black/60 px-2.5 py-1 text-xs font-semibold uppercase tracking-wide text-white">
-            <Play className="h-3 w-3 fill-current" aria-hidden /> Video
-          </span>
-          <span className="absolute bottom-3 left-3 right-3 truncate text-left text-sm font-medium text-white">
-            {video.title}
-          </span>
-        </button>
-      )}
-      {more > 0 && (
-        <a
-          href="#videos"
-          className="absolute right-3 top-3 z-10 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-forest shadow hover:bg-white"
-        >
-          +{more} more {more === 1 ? "video" : "videos"}
-        </a>
-      )}
-    </div>
-  );
-}
-
 /**
- * Desktop: one large photo and four small ones; up to two videos take the
- * free cells. Phones: a swipeable strip with the videos after the first photo.
+ * Desktop: one large photo and four small ones. Phones: a swipeable strip.
  * Any photo opens a full-screen viewer (arrow keys, swipe, Esc to close).
  */
-export function PhotoGallery({ photos, videos = [] }: { photos: GalleryPhoto[]; videos?: GalleryVideo[] }) {
+export function PhotoGallery({ photos }: { photos: GalleryPhoto[] }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [index, setIndex] = useState<number | null>(null);
 
@@ -105,9 +38,6 @@ export function PhotoGallery({ photos, videos = [] }: { photos: GalleryPhoto[]; 
   const touchStart = useRef<number | null>(null);
 
   if (photos.length === 0) {
-    if (videos.length > 0) {
-      return <VideoTile video={videos[0]} more={videos.length - 1} className="aspect-video w-full" />;
-    }
     return (
       <div className="bg-contours flex aspect-[21/9] items-center justify-center rounded-xl bg-forest text-sand-light">
         Photos coming soon
@@ -117,21 +47,6 @@ export function PhotoGallery({ photos, videos = [] }: { photos: GalleryPhoto[]; 
 
   const [first, ...rest] = photos;
   const current = index == null ? null : photos[index];
-  // The right half has four cells: videos take theirs first, photos fill the
-  // rest, and whatever is left over is spread so no cell stays empty.
-  const shown = videos.slice(0, galleryVideos);
-  const small = rest.slice(0, 4 - shown.length);
-  const more = videos.length - shown.length;
-  const videoCells =
-    shown.length === 1
-      ? small.length === 3
-        ? ""
-        : small.length === 0
-          ? "col-span-2 row-span-2"
-          : "col-span-2"
-      : small.length === 0
-        ? "col-span-2"
-        : "";
 
   return (
     <>
@@ -155,12 +70,12 @@ export function PhotoGallery({ photos, videos = [] }: { photos: GalleryPhoto[]; 
             className="aspect-[4/3] h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
           />
         </button>
-        {small.map((photo, i) => (
+        {rest.slice(0, 4).map((photo, i) => (
           <button
             key={photo.id}
             type="button"
             onClick={() => open(i + 1)}
-            className={`group overflow-hidden rounded-xl ${shown.length > 0 && small.length === 1 ? "col-span-2" : ""}`}
+            className="group overflow-hidden rounded-xl"
             aria-label={`Open photo ${i + 2} of ${photos.length}: ${photo.alt}`}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -176,19 +91,11 @@ export function PhotoGallery({ photos, videos = [] }: { photos: GalleryPhoto[]; 
             />
           </button>
         ))}
-        {shown.map((video, i) => (
-          <VideoTile
-            key={video.id}
-            video={video}
-            more={i === shown.length - 1 ? more : 0}
-            className={videoCells}
-          />
-        ))}
         {photos.length > 1 && (
           <button
             type="button"
             onClick={() => open(0)}
-            className={`absolute bottom-4 ${shown.length > 0 ? "right-[calc(50%+1rem)]" : "right-4"} inline-flex items-center gap-2 rounded-lg bg-white/95 px-4 py-2 text-sm font-semibold text-forest shadow`}
+            className="absolute bottom-4 right-4 inline-flex items-center gap-2 rounded-lg bg-white/95 px-4 py-2 text-sm font-semibold text-forest shadow"
           >
             <Images className="h-4 w-4" aria-hidden /> View all {photos.length} photos
           </button>
@@ -198,10 +105,7 @@ export function PhotoGallery({ photos, videos = [] }: { photos: GalleryPhoto[]; 
       {/* Phone strip */}
       <div className="lg:hidden">
         <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none]">
-          {photos.flatMap((photo, i) => [
-            ...(i === 1 ? videos : []).map((video) => (
-              <VideoTile key={video.id} video={video} className="aspect-[4/3] w-[88%] shrink-0 snap-center" />
-            )),
+          {photos.map((photo, i) => (
             <button
               key={photo.id}
               type="button"
@@ -224,12 +128,8 @@ export function PhotoGallery({ photos, videos = [] }: { photos: GalleryPhoto[]; 
               <span className="absolute bottom-3 right-3 rounded-full bg-black/60 px-2.5 py-1 text-xs text-white">
                 {i + 1} / {photos.length}
               </span>
-            </button>,
-          ])}
-          {photos.length === 1 &&
-            videos.map((video) => (
-              <VideoTile key={video.id} video={video} className="aspect-[4/3] w-[88%] shrink-0 snap-center" />
-            ))}
+            </button>
+          ))}
         </div>
       </div>
 

@@ -25,7 +25,7 @@ import { MetaViewContent } from "@/components/consent/meta-events";
 import { JsonLd } from "@/components/json-ld";
 import { PhotoGallery } from "@/components/property/photo-gallery";
 import { PropertyMap } from "@/components/property/property-map";
-import { VideoGallery } from "@/components/property/property-video";
+import { UploadedVideo, YouTubeVideo } from "@/components/property/property-video";
 import { PropertyGrid } from "@/components/property-card";
 import { RecordView } from "@/components/account/record-view";
 import { SaveButton } from "@/components/account/save-button";
@@ -190,12 +190,6 @@ async function PropertyContent({ params }: { params: Promise<{ slug: string }> }
             medium: mediaUrl(photo.medium),
             large: mediaUrl(photo.large),
           }))}
-          videos={page.videos.map((video, index) => ({
-            id: video.id,
-            title: video.title ?? (page.videos.length === 1 ? `Video of ${p.title}` : `Video ${index + 1} of ${p.title}`),
-            youtubeId: video.kind === "youtube" ? video.youtube_id : null,
-            poster: p.cover_large ? mediaUrl(p.cover_large) : undefined,
-          }))}
         />
         </div>
       </Container>
@@ -300,25 +294,21 @@ async function PropertyContent({ params }: { params: Promise<{ slug: string }> }
             </Section>
           )}
 
-          {/* Two videos fit in the photo gallery; with more, all are listed here too. */}
-          {page.videos.length > 2 && (
-            <section id="videos" className="scroll-mt-24">
-              <h2 className="mb-5 flex items-center gap-3 font-serif text-2xl text-forest">
-                Videos
-                <span className="rounded-full bg-forest/10 px-2.5 py-0.5 font-sans text-sm font-semibold text-forest">
-                  {page.videos.length}
-                </span>
-              </h2>
-              <VideoGallery
-                poster={p.cover_large ? mediaUrl(p.cover_large) : undefined}
-                videos={page.videos.map((video, index) => ({
-                  id: video.id,
-                  title: video.title ?? `Video ${index + 1} of ${p.title}`,
-                  youtubeId: video.kind === "youtube" ? video.youtube_id : null,
-                  src: video.kind === "upload" && video.storage_path ? mediaUrl(video.storage_path) : null,
-                }))}
-              />
-            </section>
+          {page.videos.length > 0 && (
+            <Section title="Video">
+              {page.videos.slice(0, 1).map((video) =>
+                video.kind === "youtube" && video.youtube_id ? (
+                  <YouTubeVideo key={video.id} id={video.youtube_id} title={video.title ?? `Video of ${p.title}`} />
+                ) : (
+                  <UploadedVideo
+                    key={video.id}
+                    src={mediaUrl(video.storage_path!)}
+                    poster={p.cover_large ? mediaUrl(p.cover_large) : undefined}
+                    title={video.title ?? `Video of ${p.title}`}
+                  />
+                ),
+              )}
+            </Section>
           )}
 
           {page.amenities.length > 0 && (

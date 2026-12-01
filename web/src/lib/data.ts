@@ -83,25 +83,7 @@ export type PublicProperty = {
 export type PropertyCardData = Omit<
   PublicProperty,
   "description" | "legal_notes" | "address" | "seo_title" | "seo_description"
-> & {
-  /** Set by [withVideoFlags]: the property has at least one video. */
-  has_video?: boolean;
-};
-
-/** Marks the cards whose property has a video (one extra query per list). */
-async function withVideoFlags<T extends { id: string }>(items: T[]): Promise<(T & { has_video: boolean })[]> {
-  if (items.length === 0) return [];
-  const { data, error } = await createPublicClient()
-    .from("property_videos")
-    .select("property_id")
-    .in(
-      "property_id",
-      items.map((item) => item.id),
-    );
-  if (error) fail("property videos", error.message);
-  const withVideo = new Set((data ?? []).map((row) => row.property_id as string));
-  return items.map((item) => ({ ...item, has_video: withVideo.has(item.id) }));
-}
+>;
 
 export type SiteSettings = {
   company_name: string;
@@ -191,7 +173,7 @@ export async function getFeaturedProperties(limit = 6): Promise<PropertyCardData
     p_page_size: limit,
   });
   if (error) fail("featured properties", error.message);
-  return withVideoFlags((data as { items: PropertyCardData[] }).items);
+  return (data as { items: PropertyCardData[] }).items;
 }
 
 export async function getRecentProperties(limit = 6): Promise<PropertyCardData[]> {
@@ -203,7 +185,7 @@ export async function getRecentProperties(limit = 6): Promise<PropertyCardData[]
     p_page_size: limit,
   });
   if (error) fail("recent properties", error.message);
-  return withVideoFlags((data as { items: PropertyCardData[] }).items);
+  return (data as { items: PropertyCardData[] }).items;
 }
 
 /** One page of search results (the database does the filtering, decision 35). */
@@ -213,8 +195,7 @@ export async function searchListing(args: SearchArgs): Promise<{ total: number; 
   cacheTag("properties");
   const { data, error } = await createPublicClient().rpc("search_properties", args);
   if (error) fail("properties", error.message);
-  const page = data as { total: number; items: PropertyCardData[] };
-  return { total: page.total, items: await withVideoFlags(page.items) };
+  return data as { total: number; items: PropertyCardData[] };
 }
 
 export type Amenity = { id: number; name: string };
@@ -434,7 +415,7 @@ export async function getRelatedProperties(
       related.push(item);
     }
   }
-  return withVideoFlags(related.slice(0, 3));
+  return related.slice(0, 3);
 }
 
 export type ComparedProperty = PublicProperty & { amenities: string[] };
