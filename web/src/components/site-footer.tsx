@@ -7,38 +7,39 @@ import { Container } from "@/components/ui";
 import { registrations, withoutFinalDot } from "@/components/company-details";
 import { getLocations, getSiteSettings } from "@/lib/data";
 import { digits } from "@/lib/format";
+import { i18n, type Lang } from "@/i18n";
 
-export async function SiteFooter() {
+export async function SiteFooter({ lang }: { lang: Lang }) {
   const [settings, locations] = await Promise.all([getSiteSettings(), getLocations()]);
+  const { t, lp } = i18n(lang);
+  // Legal pages are in English only; say so on Telugu pages.
+  const english = t.footer.englishOnly ? ` ${t.footer.englishOnly}` : "";
   return (
     <footer className="bg-contours bg-forest-dark text-white/80">
       <Container className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-4">
-          <Logo name={settings.company_name} descriptor={settings.tagline} />
-                    <p className="text-sm leading-relaxed">
-            Verified land sold directly by {settings.company_name}. We own every property we list — no brokers, no
-            third-party sellers.
-          </p>
+          <Logo name={settings.company_name} descriptor={settings.tagline} lang={lang} />
+          <p className="text-sm leading-relaxed">{t.footer.blurb(settings.company_name)}</p>
         </div>
 
         <div>
-          <h2 className="font-heading text-base font-semibold text-white">Explore</h2>
+          <h2 className="font-heading text-base font-semibold text-white">{t.footer.explore}</h2>
           <ul className="mt-3 space-y-0.5 text-sm">
-            <li><Link href="/land" className="inline-block py-1.5 hover:text-sand">All land for sale</Link></li>
-            <li><Link href="/locations" className="inline-block py-1.5 hover:text-sand">Locations</Link></li>
-            <li><Link href="/about" className="inline-block py-1.5 hover:text-sand">About us</Link></li>
-            <li><Link href="/faq" className="inline-block py-1.5 hover:text-sand">Questions & answers</Link></li>
-            <li><Link href="/contact" className="inline-block py-1.5 hover:text-sand">Contact</Link></li>
+            <li><Link href={lp("/land")} className="inline-block py-1.5 hover:text-sand">{t.footer.allLand}</Link></li>
+            <li><Link href={lp("/locations")} className="inline-block py-1.5 hover:text-sand">{t.footer.locations}</Link></li>
+            <li><Link href={lp("/about")} className="inline-block py-1.5 hover:text-sand">{t.footer.about}</Link></li>
+            <li><Link href={lp("/faq")} className="inline-block py-1.5 hover:text-sand">{t.footer.faq}</Link></li>
+            <li><Link href={lp("/contact")} className="inline-block py-1.5 hover:text-sand">{t.footer.contact}</Link></li>
           </ul>
         </div>
 
         <div>
-          <h2 className="font-heading text-base font-semibold text-white">Locations</h2>
+          <h2 className="font-heading text-base font-semibold text-white">{t.footer.locationsTitle}</h2>
           <ul className="mt-3 space-y-0.5 text-sm">
             {locations.slice(0, 6).map((location) => (
               <li key={location.id}>
-                <Link href={`/land-for-sale/${location.slug}`} className="inline-block py-1.5 hover:text-sand">
-                  Land in {location.city}
+                <Link href={lp(`/land-for-sale/${location.slug}`)} className="inline-block py-1.5 hover:text-sand">
+                  {t.footer.landIn(location.city)}
                 </Link>
               </li>
             ))}
@@ -46,7 +47,7 @@ export async function SiteFooter() {
         </div>
 
         <div>
-          <h2 className="font-heading text-base font-semibold text-white">Contact</h2>
+          <h2 className="font-heading text-base font-semibold text-white">{t.footer.contactTitle}</h2>
           <ul className="mt-4 space-y-3 text-sm">
             {settings.phone && (
               <li className="flex items-start gap-2">
@@ -73,20 +74,18 @@ export async function SiteFooter() {
       <div className="border-t border-white/10">
         <Container className="flex flex-col gap-3 py-6 text-xs text-white/60 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
-            <p>
-              © {settings.company_name}, a brand of {withoutFinalDot(settings.legal_name)}. All rights reserved.
-            </p>
+            <p>{t.footer.rights(settings.company_name, withoutFinalDot(settings.legal_name))}</p>
             {registrations(settings).length > 0 && (
               <p>{registrations(settings).map(([label, value]) => `${label}: ${value}`).join(" · ")}</p>
             )}
           </div>
-          <nav aria-label="Legal" className="flex flex-wrap gap-x-5">
-            <Link href="/terms" className="inline-block py-1.5 hover:text-sand">Terms</Link>
-            <Link href="/privacy" className="inline-block py-1.5 hover:text-sand">Privacy</Link>
+          <nav aria-label={t.footer.legal} className="flex flex-wrap gap-x-5">
+            <Link href="/terms" hrefLang="en" className="inline-block py-1.5 hover:text-sand">{t.footer.terms}{english}</Link>
+            <Link href="/privacy" hrefLang="en" className="inline-block py-1.5 hover:text-sand">{t.footer.privacy}{english}</Link>
             {settings.meta_ads_enabled && process.env.NEXT_PUBLIC_META_PIXEL_ID && (
-              <CookieChoicesButton className="inline-block py-1.5 hover:text-sand" />
+              <CookieChoicesButton className="inline-block py-1.5 hover:text-sand" label={t.footer.cookieChoices} />
             )}
-            <Link href="/disclaimer" className="inline-block py-1.5 hover:text-sand">Disclaimer</Link>
+            <Link href="/disclaimer" hrefLang="en" className="inline-block py-1.5 hover:text-sand">{t.footer.disclaimer}{english}</Link>
           </nav>
         </Container>
       </div>

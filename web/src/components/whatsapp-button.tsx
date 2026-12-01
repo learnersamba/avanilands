@@ -1,18 +1,20 @@
 import { TrackedLink } from "@/components/enquiry/tracked-link";
 import { getSiteSettings } from "@/lib/data";
 import { whatsappLink } from "@/lib/format";
+import { dict, type Lang } from "@/i18n";
 
 /** Floating WhatsApp button, bottom right on every page. */
-export async function WhatsAppButton() {
+export async function WhatsAppButton({ lang }: { lang: Lang }) {
   const settings = await getSiteSettings();
+  const t = dict(lang);
   if (!settings.whatsapp) return null;
   return (
     <TrackedLink
       channel="whatsapp"
-      href={whatsappLink(settings.whatsapp, "Hello, I'd like to know about your land.")}
+      href={whatsappLink(settings.whatsapp, t.whatsapp.greeting)}
       target="_blank"
       rel="noopener"
-      aria-label="Chat with us on WhatsApp"
+      aria-label={t.whatsapp.label}
       className="whatsapp-float fixed bottom-5 right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg transition-transform hover:scale-105"
     >
       <svg viewBox="0 0 32 32" className="h-7 w-7 fill-current" aria-hidden>

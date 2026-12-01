@@ -20,9 +20,10 @@
   --color-reserved: #b45309;
   --color-sold: #c0262d;
 
-  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-display), ui-serif, Georgia, serif;
-  --font-heading: var(--font-head), ui-sans-serif, system-ui, sans-serif;
+  /* Telugu letters fall through to Noto Sans Telugu (loaded only when used). */
+  --font-sans: var(--font-body), var(--font-telugu), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-display), var(--font-telugu), ui-serif, Georgia, serif;
+  --font-heading: var(--font-head), var(--font-telugu), ui-sans-serif, system-ui, sans-serif;
 }
 
 body {
@@ -43,6 +44,21 @@ h3 {
 .font-serif {
   font-weight: 600;
   letter-spacing: -0.01em;
+}
+
+/* Telugu letters are taller (vowel signs above and below): a little more line
+   space. Set on the Telugu page wrapper only, so tight utilities still apply
+   where a component sets its own; headings always get room. */
+div[lang="te-IN"] {
+  line-height: 1.75;
+}
+/* Letter spacing pulls Telugu letters apart (it breaks their joined shapes). */
+[lang="te-IN"] [class*="tracking-"] {
+  letter-spacing: 0;
+}
+[lang="te-IN"] :is(h1, h2, h3, .font-serif) {
+  letter-spacing: 0;
+  line-height: 1.35;
 }
 
 /* Faint survey-map contour lines, used behind dark sections. */

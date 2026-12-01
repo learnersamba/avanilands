@@ -2,6 +2,8 @@
 
 import { type KeyboardEvent, type ReactNode, useState, useSyncExternalStore } from "react";
 
+import { useLang } from "@/i18n/client";
+
 type Tab = "enquire" | "visit";
 
 const subscribeHash = (onChange: () => void) => {
@@ -17,12 +19,13 @@ const useHash = () => useSyncExternalStore(subscribeHash, () => window.location.
  */
 export function ContactTabs({ enquire, visit }: { enquire: ReactNode; visit: ReactNode }) {
   const hash = useHash();
+  const { t } = useLang();
   const [choice, setChoice] = useState<{ tab: Tab; hash: string } | null>(null);
   const fromHash: Tab = hash === "#visit" ? "visit" : "enquire";
   const tab = choice && choice.hash === hash ? choice.tab : fromHash;
   const tabs: { id: Tab; label: string }[] = [
-    { id: "enquire", label: "Ask a question" },
-    { id: "visit", label: "Book a site visit" },
+    { id: "enquire", label: t.forms.tabAsk },
+    { id: "visit", label: t.forms.tabVisit },
   ];
 
   const onKeyDown = (event: KeyboardEvent) => {
@@ -34,7 +37,7 @@ export function ContactTabs({ enquire, visit }: { enquire: ReactNode; visit: Rea
 
   return (
     <div>
-      <div role="tablist" aria-label="How to get in touch" className="grid grid-cols-2 gap-1 rounded-xl bg-sand-light p-1">
+      <div role="tablist" aria-label={t.forms.tabsLabel} className="grid grid-cols-2 gap-1 rounded-xl bg-sand-light p-1">
         {tabs.map((item) => (
           <button
             key={item.id}

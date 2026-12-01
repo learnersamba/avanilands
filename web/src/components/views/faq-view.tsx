@@ -2,9 +2,11 @@ import { ContactBand } from "@/components/contact-band";
 import { FaqList } from "@/components/faq-list";
 import { PageHero } from "@/components/page-hero";
 import { Container } from "@/components/ui";
+import { i18n, type Lang } from "@/i18n";
 import { type Faq, isPlaceholder } from "@/lib/content";
 
-export function FaqView({ faqs }: { faqs: Faq[] }) {
+export function FaqView({ faqs, lang = "en" }: { faqs: Faq[]; lang?: Lang }) {
+  const { t, lp } = i18n(lang);
   // Search engines can show these answers directly (schema.org FAQPage).
   const structuredData = {
     "@context": "https://schema.org",
@@ -26,9 +28,10 @@ export function FaqView({ faqs }: { faqs: Faq[] }) {
         }}
       />
       <PageHero
-        title="Questions & answers"
-        subtitle="Can't find your answer? Call or WhatsApp us — we're happy to help."
-        crumbs={[{ href: "/faq", label: "Questions" }]}
+        title={t.faq.title}
+        subtitle={t.faq.subtitle}
+        crumbs={[{ href: lp("/faq"), label: t.faq.crumb }]}
+        lang={lang}
       />
       <Container className="max-w-3xl py-10 sm:py-14">
         <FaqList
@@ -41,7 +44,7 @@ export function FaqView({ faqs }: { faqs: Faq[] }) {
           }))}
         />
       </Container>
-      <ContactBand />
+      <ContactBand lang={lang} />
     </>
   );
 }

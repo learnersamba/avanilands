@@ -1,15 +1,9 @@
 /** Display helpers shared by every page. Indian number formats throughout. */
 
+import { dict, type Lang } from "@/i18n";
+
 export type AreaUnit = "sq_ft" | "sq_yd" | "sq_m" | "cent" | "gunta" | "acre";
 
-const areaLabels: Record<AreaUnit, { one: string; many: string }> = {
-  sq_ft: { one: "sq ft", many: "sq ft" },
-  sq_yd: { one: "sq yd", many: "sq yd" },
-  sq_m: { one: "sq m", many: "sq m" },
-  cent: { one: "cent", many: "cents" },
-  gunta: { one: "gunta", many: "guntas" },
-  acre: { one: "acre", many: "acres" },
-};
 
 const indian = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 });
 const indianWhole = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 });
@@ -18,20 +12,20 @@ export function formatNumber(value: number): string {
   return indian.format(value);
 }
 
-/** "25 cents", "1 acre", "200 sq yd". */
-export function formatArea(value: number | null, unit: AreaUnit): string {
+/** "25 cents", "1 acre", "200 sq yd" (in Telugu: "25 సెంట్లు"). */
+export function formatArea(value: number | null, unit: AreaUnit, lang: Lang = "en"): string {
   if (value == null) return "—";
-  const label = value === 1 ? areaLabels[unit].one : areaLabels[unit].many;
-  return `${indian.format(value)} ${label}`;
+  const labels = dict(lang).units[unit];
+  return `${indian.format(value)} ${value === 1 ? labels.one : labels.many}`;
 }
 
 /** "10,890 sq ft" — shown next to other units so land can be compared. */
-export function formatSqft(value: number | null): string | null {
-  return value == null ? null : `${indianWhole.format(Math.round(value))} sq ft`;
+export function formatSqft(value: number | null, lang: Lang = "en"): string | null {
+  return value == null ? null : `${indianWhole.format(Math.round(value))} ${dict(lang).units.sq_ft.many}`;
 }
 
-export function unitLabel(unit: AreaUnit): string {
-  return areaLabels[unit].one;
+export function unitLabel(unit: AreaUnit, lang: Lang = "en"): string {
+  return dict(lang).units[unit].one;
 }
 
 /** ₹45,00,000 */
@@ -39,35 +33,26 @@ export function formatRupees(value: number): string {
   return `₹${indianWhole.format(Math.round(value))}`;
 }
 
-/** ₹45 L · ₹1.2 Cr · ₹85,000 — the short form used on cards. */
-export function formatRupeesShort(value: number): string {
+/** ₹45 L · ₹1.2 Cr · ₹85,000 — the short form used on cards (Telugu: ₹45 లక్షలు). */
+export function formatRupeesShort(value: number, lang: Lang = "en"): string {
   const trim = (n: number) => n.toFixed(2).replace(/\.?0+$/, "");
-  if (value >= 1_00_00_000) return `₹${trim(value / 1_00_00_000)} Cr`;
-  if (value >= 1_00_000) return `₹${trim(value / 1_00_000)} L`;
+  const { lakh, crore } = dict(lang).units;
+  if (value >= 1_00_00_000) return `₹${trim(value / 1_00_00_000)} ${crore}`;
+  if (value >= 1_00_000) return `₹${trim(value / 1_00_000)} ${lakh}`;
   return formatRupees(value);
 }
 
-export const facingLabels: Record<string, string> = {
-  north: "North",
-  south: "South",
-  east: "East",
-  west: "West",
-  north_east: "North-east",
-  north_west: "North-west",
-  south_east: "South-east",
-  south_west: "South-west",
-};
+/** English labels (emails, admin-facing text); pages use the helpers below. */
+export const facingLabels: Record<string, string> = dict("en").facing;
+export const approvalLabels: Record<string, string> = dict("en").approval;
 
-export const approvalLabels: Record<string, string> = {
-  dtcp: "DTCP approved",
-  vmrda: "VMRDA approved",
-  hmda: "HMDA approved",
-  apcrda: "APCRDA approved",
-  panchayat: "Panchayat approved",
-  rera: "RERA registered",
-  other: "Approved",
-  not_applicable: "Not applicable",
-};
+export function facingLabel(facing: string, lang: Lang = "en"): string {
+  return dict(lang).facing[facing] ?? facing;
+}
+
+export function approvalLabel(approval: string, lang: Lang = "en"): string {
+  return dict(lang).approval[approval] ?? approval;
+}
 
 export const availabilityLabels = {
   available: "Available",

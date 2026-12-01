@@ -14,6 +14,8 @@ import type {
   PropertyCardData,
   PropertyType,
 } from "@/lib/data";
+import { i18n, type Lang } from "@/i18n";
+import { typeName } from "@/i18n/terms";
 import { storageUrl } from "@/lib/media";
 
 /** An icon for each property type, matched on its slug. */
@@ -34,6 +36,7 @@ export type HomeData = {
   recent: PropertyCardData[];
   locations: LocationSummary[];
   types: PropertyType[];
+  lang?: Lang;
 };
 
 /**
@@ -50,7 +53,10 @@ export function HomeView({
   recent,
   locations,
   types,
+  lang = "en",
 }: HomeData) {
+  const { t, lp } = i18n(lang);
+  const h = t.home;
   const {
     hero,
     trustPoints,
@@ -94,14 +100,14 @@ export function HomeView({
           </h1>
           <p className="mt-4 max-w-lg text-base leading-relaxed text-white/85 sm:text-lg">{hero.subtitle}</p>
           <div className="mt-7 max-w-4xl">
-            <HeroSearch locations={locations} types={types} />
+            <HeroSearch locations={locations} types={types} lang={lang} />
           </div>
         </Container>
       </section>
 
       {/* Property types, overlapping the hero like the mockup. */}
       {types.length > 0 && (
-        <section aria-label="Browse by type" className="relative z-10 -mt-16">
+        <section aria-label={h.browseByType} className="relative z-10 -mt-16">
           <Container>
             <ul className="grid grid-cols-2 overflow-hidden rounded-xl border border-line bg-white shadow-[0_20px_40px_-28px_rgba(11,59,46,0.5)] sm:grid-cols-4 sm:divide-x sm:divide-line">
               {types.slice(0, 4).map((type) => {
@@ -109,11 +115,11 @@ export function HomeView({
                 return (
                   <li key={type.id}>
                     <Link
-                      href={`/land?type=${type.seo_slug}`}
+                      href={lp(`/land?type=${type.seo_slug}`)}
                       className="group flex flex-col items-center gap-2 px-4 py-4 text-center transition-colors hover:bg-paper sm:py-5"
                     >
                       <Icon className="h-7 w-7 text-forest-light transition-colors group-hover:text-forest-dark" strokeWidth={1.5} aria-hidden />
-                      <span className="font-heading text-sm font-semibold text-forest-dark">{type.name}</span>
+                      <span className="font-heading text-sm font-semibold text-forest-dark">{typeName(type.name, lang)}</span>
                     </Link>
                   </li>
                 );
@@ -129,17 +135,17 @@ export function HomeView({
           <Container>
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div id="listings-title">
-                <SectionHeading title="Land for sale" />
+                <SectionHeading title={h.landForSale} />
               </div>
               <Link
-                href="/land"
+                href={lp("/land")}
                 className="inline-flex items-center gap-1.5 font-heading text-sm font-semibold text-forest-dark transition-[gap] hover:gap-2.5"
               >
-                View all land <ArrowRight className="h-4 w-4" aria-hidden />
+                {h.viewAll} <ArrowRight className="h-4 w-4" aria-hidden />
               </Link>
             </div>
             <div className="mt-6 sm:mt-8">
-              <PropertyGrid properties={listings} />
+              <PropertyGrid properties={listings} lang={lang} />
             </div>
           </Container>
         </section>
@@ -147,7 +153,7 @@ export function HomeView({
 
       {/* Banners (promotional sections, scheduled in the admin panel) */}
       {banners.length > 0 && (
-        <section aria-label="News and offers" className="pb-12 sm:pb-16">
+        <section aria-label={h.news} className="pb-12 sm:pb-16">
           <Container className="grid gap-4 md:grid-cols-2">
             {banners.map((banner) => (
               <div
@@ -179,7 +185,7 @@ export function HomeView({
                       })}
                       className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-forest hover:underline"
                     >
-                      {banner.link_label || "Find out more"}{" "}
+                      {banner.link_label || h.findOutMore}{" "}
                       <ArrowRight className="h-4 w-4" aria-hidden />
                     </Link>
                   )}
@@ -191,7 +197,7 @@ export function HomeView({
       )}
 
       {/* Trust strip */}
-      <section aria-label="Why buyers trust us" className="border-y border-line bg-white">
+      <section aria-label={h.trust} className="border-y border-line bg-white">
         <Container className="grid grid-cols-2 gap-y-6 py-8 lg:grid-cols-4 lg:divide-x lg:divide-line">
           {trustPoints.map((point) => {
             const Icon = contentIcons[point.icon] ?? contentIcons.badge;
@@ -214,8 +220,8 @@ export function HomeView({
           <Container>
             <div id="locations-title">
               <SectionHeading
-                title="Where we have land"
-                subtitle="Growing towns along the coast and the new airport corridor."
+                title={h.whereTitle}
+                subtitle={h.whereSubtitle}
               />
             </div>
             <div className={`${headingGap} grid gap-6 sm:grid-cols-2 lg:grid-cols-3`}>
@@ -223,7 +229,8 @@ export function HomeView({
                 <LocationCard
                   key={location.id}
                   location={location}
-                  href={`/land-for-sale/${location.slug}`}
+                  href={lp(`/land-for-sale/${location.slug}`)}
+                  lang={lang}
                 />
               ))}
             </div>
@@ -238,8 +245,8 @@ export function HomeView({
             <div id="safe-title">
               <SectionHeading
                 dark
-                title="Buying land should feel safe"
-                subtitle="We only sell land we would buy ourselves. Every property is checked by our team and lawyers before it is listed."
+                title={h.safeTitle}
+                subtitle={h.safeSubtitle}
               />
             </div>
             <dl className="mt-6 grid gap-x-10 sm:grid-cols-2">
@@ -259,8 +266,8 @@ export function HomeView({
           </div>
           <div className="rounded-lg bg-paper p-6 text-ink shadow-[0_30px_60px_-30px_rgba(0,0,0,0.6)] sm:p-8">
             <div className="flex items-baseline justify-between gap-4 border-b border-ink/15 pb-4">
-              <p className="font-serif text-xl text-forest-dark">Due-diligence checklist</p>
-              <p className="text-sm text-muted">Done for every property</p>
+              <p className="font-serif text-xl text-forest-dark">{h.checklist}</p>
+              <p className="text-sm text-muted">{h.checklistNote}</p>
             </div>
             <ul className="divide-y divide-dashed divide-ink/15">
               {verificationChecks.map((check) => (
@@ -280,7 +287,7 @@ export function HomeView({
       <section className={sectionY} aria-labelledby="steps-title">
         <Container>
           <div id="steps-title">
-            <SectionHeading title="From first call to registration" />
+            <SectionHeading title={h.stepsTitle} />
           </div>
           <ol className={`${headingGap} grid gap-8 md:grid-cols-5 md:gap-6`}>
             {buyingSteps.map((step, index) => (
@@ -310,7 +317,7 @@ export function HomeView({
         <section className={`bg-white ${sectionY}`} aria-labelledby="testimonials-title">
           <Container>
             <div id="testimonials-title">
-              <SectionHeading title="What buyers say" />
+              <SectionHeading title={h.reviewsTitle} />
             </div>
             <div className={`${headingGap} grid gap-6 md:grid-cols-2 lg:grid-cols-3`}>
               {testimonials.map((t) => (
@@ -321,7 +328,7 @@ export function HomeView({
                   {t.rating != null && (
                     <p
                       className="mt-3 flex gap-0.5"
-                      aria-label={`${t.rating} out of 5`}
+                      aria-label={h.rating(t.rating)}
                     >
                       {Array.from({ length: 5 }, (_, i) => (
                         <Star
@@ -370,9 +377,9 @@ export function HomeView({
         <section className={testimonials.length > 0 ? sectionY : `bg-white ${sectionY}`} aria-labelledby="faq-title">
           <Container className="grid gap-8 lg:grid-cols-[1fr_1.5fr] lg:gap-10">
             <div id="faq-title">
-              <SectionHeading title="Things buyers ask us" />
-              <ButtonLink href="/faq" variant="outline" className="mt-6">
-                See all FAQs <ArrowRight className="h-4 w-4" aria-hidden />
+              <SectionHeading title={h.faqTitle} />
+              <ButtonLink href={lp("/faq")} variant="outline" className="mt-6">
+                {h.allFaqs} <ArrowRight className="h-4 w-4" aria-hidden />
               </ButtonLink>
             </div>
             <FaqList
@@ -382,7 +389,7 @@ export function HomeView({
         </section>
       )}
 
-      <ContactBand />
+      <ContactBand lang={lang} />
     </>
   );
 }

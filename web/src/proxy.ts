@@ -1,7 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 
 /**
- * Property links (/land/<slug>) before the page renders, so search engines
+ * Property links (/land/<slug> and Telugu /te/land/<slug>) before the page renders, so search engines
  * get the right answer (the page itself streams, which always means 200):
  *   current slug   → the page
  *   old slug       → 301 to the current slug
@@ -71,25 +71,29 @@ async function showWithStatus(request: NextRequest, path: string, status: 404 | 
 }
 
 export async function proxy(request: NextRequest) {
+  // Telugu pages live under /te; every answer stays in the visitor's language.
+  const prefix = request.nextUrl.pathname.startsWith("/te/") ? "/te" : "";
   let slug = "";
   try {
-    slug = decodeURIComponent(request.nextUrl.pathname.slice("/land/".length));
+    slug = decodeURIComponent(request.nextUrl.pathname.slice(`${prefix}/land/`.length));
   } catch {
     // Malformed escapes (e.g. /land/%E0%A4) are "not found", not a server error.
   }
   if (!slugPattern.test(slug) || slug.length > 120) {
-    return showWithStatus(request, "/listing-not-found", 404);
+    return showWithStatus(request, `${prefix}/listing-not-found`, 404);
   }
 
   const route = await lookup(slug);
   // If the database can't be reached, let the page try (it shows its own error).
   if (route === "error") return NextResponse.next();
-  if (route == null) return showWithStatus(request, "/listing-not-found", 404);
-  if (route.state === "archived") return showWithStatus(request, `/no-longer-available/${route.slug}`, 410);
+  if (route == null) return showWithStatus(request, `${prefix}/listing-not-found`, 404);
+  if (route.state === "archived") {
+    return showWithStatus(request, `${prefix}/no-longer-available/${route.slug}`, 410);
+  }
   if (route.slug !== slug) {
-    return NextResponse.redirect(new URL(`/land/${route.slug}${request.nextUrl.search}`, request.url), 301);
+    return NextResponse.redirect(new URL(`${prefix}/land/${route.slug}${request.nextUrl.search}`, request.url), 301);
   }
   return NextResponse.next();
 }
 
-export const config = { matcher: "/land/:slug" };
+export const config = { matcher: ["/land/:slug", "/te/land/:slug"] };

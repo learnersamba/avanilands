@@ -2,6 +2,7 @@
 
 import { ChevronLeft, ChevronRight, Images, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useLang } from "@/i18n/client";
 
 export type GalleryPhoto = { id: string; thumb: string; medium: string; large: string; alt: string };
 
@@ -10,6 +11,8 @@ export type GalleryPhoto = { id: string; thumb: string; medium: string; large: s
  * Any photo opens a full-screen viewer (arrow keys, swipe, Esc to close).
  */
 export function PhotoGallery({ photos }: { photos: GalleryPhoto[] }) {
+  const { t } = useLang();
+  const g = t.gallery;
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [index, setIndex] = useState<number | null>(null);
 
@@ -40,7 +43,7 @@ export function PhotoGallery({ photos }: { photos: GalleryPhoto[] }) {
   if (photos.length === 0) {
     return (
       <div className="bg-contours flex aspect-[21/9] items-center justify-center rounded-xl bg-forest text-sand-light">
-        Photos coming soon
+        {g.soon}
       </div>
     );
   }
@@ -56,7 +59,7 @@ export function PhotoGallery({ photos }: { photos: GalleryPhoto[] }) {
           type="button"
           onClick={() => open(0)}
           className="group overflow-hidden rounded-xl lg:col-span-2 lg:row-span-2"
-          aria-label={`Open photo 1 of ${photos.length}: ${first.alt}`}
+          aria-label={g.open(1, photos.length, first.alt)}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -76,7 +79,7 @@ export function PhotoGallery({ photos }: { photos: GalleryPhoto[] }) {
             type="button"
             onClick={() => open(i + 1)}
             className="group overflow-hidden rounded-xl"
-            aria-label={`Open photo ${i + 2} of ${photos.length}: ${photo.alt}`}
+            aria-label={g.open(i + 2, photos.length, photo.alt)}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -97,7 +100,7 @@ export function PhotoGallery({ photos }: { photos: GalleryPhoto[] }) {
             onClick={() => open(0)}
             className="absolute bottom-4 right-4 inline-flex items-center gap-2 rounded-lg bg-white/95 px-4 py-2 text-sm font-semibold text-forest shadow"
           >
-            <Images className="h-4 w-4" aria-hidden /> View all {photos.length} photos
+            <Images className="h-4 w-4" aria-hidden /> {g.viewAll(photos.length)}
           </button>
         )}
       </div>
@@ -111,7 +114,7 @@ export function PhotoGallery({ photos }: { photos: GalleryPhoto[] }) {
               type="button"
               onClick={() => open(i)}
               className="relative w-[88%] shrink-0 snap-center overflow-hidden rounded-xl"
-              aria-label={`Open photo ${i + 1} of ${photos.length}: ${photo.alt}`}
+              aria-label={g.open(i + 1, photos.length, photo.alt)}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -137,7 +140,7 @@ export function PhotoGallery({ photos }: { photos: GalleryPhoto[] }) {
       <dialog
         ref={dialogRef}
         onClose={() => setIndex(null)}
-        aria-label="Photo viewer"
+        aria-label={g.viewer}
         className="m-0 h-full max-h-none w-full max-w-none bg-black/95 p-0 text-white backdrop:bg-black/80"
       >
         {current && (
@@ -159,7 +162,7 @@ export function PhotoGallery({ photos }: { photos: GalleryPhoto[] }) {
                 type="button"
                 onClick={close}
                 className="inline-flex h-11 w-11 items-center justify-center rounded-full hover:bg-white/10"
-                aria-label="Close photo viewer"
+                aria-label={g.close}
               >
                 <X className="h-6 w-6" aria-hidden />
               </button>
@@ -180,7 +183,7 @@ export function PhotoGallery({ photos }: { photos: GalleryPhoto[] }) {
                     type="button"
                     onClick={() => step(-1)}
                     className="absolute left-2 top-1/2 inline-flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"
-                    aria-label="Previous photo"
+                    aria-label={g.previous}
                   >
                     <ChevronLeft className="h-7 w-7" aria-hidden />
                   </button>
@@ -188,7 +191,7 @@ export function PhotoGallery({ photos }: { photos: GalleryPhoto[] }) {
                     type="button"
                     onClick={() => step(1)}
                     className="absolute right-2 top-1/2 inline-flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"
-                    aria-label="Next photo"
+                    aria-label={g.next}
                   >
                     <ChevronRight className="h-7 w-7" aria-hidden />
                   </button>

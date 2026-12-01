@@ -1,15 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
-import { Inter, Montserrat, Playfair_Display } from "next/font/google";
+import { Inter, Montserrat, Noto_Sans_Telugu, Playfair_Display } from "next/font/google";
 
 import { AccountProvider } from "@/components/account/account-provider";
-import { CompareTray } from "@/components/compare/compare-tray";
-import { Marketing } from "@/components/consent/marketing";
 import { JsonLd } from "@/components/json-ld";
 import { PageTracker } from "@/components/page-tracker";
-import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
-import { WhatsAppButton } from "@/components/whatsapp-button";
 import { getSiteSettings } from "@/lib/data";
 import { env } from "@/lib/env";
 import { organizationJsonLd } from "@/lib/structured-data";
@@ -30,6 +25,15 @@ const display = Playfair_Display({
   variable: "--font-display",
   subsets: ["latin", "latin-ext"],
   weight: ["600", "700"],
+  display: "swap",
+});
+// Telugu pages (/te): the brand fonts have no Telugu letters, so each font
+// stack falls back to Noto Sans Telugu. Only its Telugu subset is loaded, and
+// browsers download it only on pages that show Telugu text.
+const telugu = Noto_Sans_Telugu({
+  variable: "--font-telugu",
+  subsets: ["telugu"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
@@ -53,30 +57,14 @@ export const viewport: Viewport = { themeColor: "#0B3B2E" };
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const settings = await getSiteSettings();
   return (
-    <html lang="en-IN" className={`${body.variable} ${head.variable} ${display.variable} h-full antialiased`}>
+    <html lang="en-IN" className={`${body.variable} ${head.variable} ${display.variable} ${telugu.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
-        <a
-          href="#main"
-          className="sr-only z-50 rounded bg-forest px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
-        >
-          Skip to content
-        </a>
         <JsonLd data={organizationJsonLd(settings, env.siteUrl)} />
-        <AccountProvider>
-          <SiteHeader />
-          <main id="main" className="flex-1">
-            {children}
-          </main>
-          <SiteFooter />
-          <WhatsAppButton />
-          {/* Read the page address: kept out of the pre-rendered page. */}
-          <Suspense fallback={null}>
-            <CompareTray />
-            <PageTracker />
-            {/* Campaign tags always; Meta Pixel only with consent (decision 133). */}
-            <Marketing pixelId={process.env.NEXT_PUBLIC_META_PIXEL_ID ?? ""} enabled={settings.meta_ads_enabled} />
-          </Suspense>
-        </AccountProvider>
+        {/* Header, footer and the page itself: (en)/layout.tsx and te/layout.tsx (SiteShell). */}
+        <AccountProvider>{children}</AccountProvider>
+        <Suspense fallback={null}>
+          <PageTracker />
+        </Suspense>
       </body>
     </html>
   );

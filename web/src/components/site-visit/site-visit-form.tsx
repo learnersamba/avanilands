@@ -17,6 +17,8 @@ import {
   todayInIndia,
   type VisitSettings,
 } from "@/lib/site-visit";
+import { useLang } from "@/i18n/client";
+import { translateFieldErrors, translateMessage } from "@/i18n/messages";
 
 const initial: SiteVisitState = { status: "idle" };
 const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
@@ -60,6 +62,8 @@ export function SiteVisitForm(props: Props) {
 
 function SiteVisitFormRound({ propertyId, propertyCode, settings, whatsappHref, idPrefix, onAnother }: Props & { onAnother: () => void }) {
   const [state, action, pending] = useActionState(sendOrExplain, initial);
+  const { lang, t } = useLang();
+  const f = t.forms;
   const formRef = useRef<HTMLFormElement>(null);
   usePrefill(formRef);
   const idempotencyKey = useRef<string | null>(null);
@@ -81,14 +85,12 @@ function SiteVisitFormRound({ propertyId, propertyCode, settings, whatsappHref, 
       <div role="status" className="rounded-xl bg-available/10 p-5 text-ink">
         <CalendarCheck2 className="h-8 w-8 text-available" aria-hidden />
         <p className="mt-3 font-serif text-xl text-forest">
-          {state.alreadyBooked ? "You already have a visit request" : "Visit requested — we'll call to confirm"}
+          {state.alreadyBooked ? f.alreadyBooked : f.visitRequested}
         </p>
         <p className="mt-1 text-sm">
-          {formatVisitDate(state.visitDate, true)}, {formatSlot(state.slot)} · reference{" "}
-          <strong className="font-semibold">{state.reference}</strong>.
-          {state.alreadyBooked
-            ? " Our team will contact you about it. To change the time, call or WhatsApp us."
-            : " The visit is confirmed once our team calls you."}
+          {formatVisitDate(state.visitDate, true, lang)}, {formatSlot(state.slot, lang)} · {f.referenceShort}{" "}
+          <strong className="font-semibold">{state.reference}</strong>.{" "}
+          {state.alreadyBooked ? f.alreadyBookedNote : f.confirmedOnCall}
         </p>
         {whatsappHref && (
           <a
@@ -97,17 +99,21 @@ function SiteVisitFormRound({ propertyId, propertyCode, settings, whatsappHref, 
             rel="noopener"
             className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-forest hover:underline"
           >
-            <MessageCircle className="h-4 w-4" aria-hidden /> Questions? WhatsApp us
+            <MessageCircle className="h-4 w-4" aria-hidden /> {f.questions}
           </a>
         )}
         <button type="button" onClick={onAnother} className="mt-4 block text-sm text-muted underline">
-          Book another visit
+          {f.anotherVisit}
         </button>
       </div>
     );
   }
 
-  const error = state.status === "error" ? state : null;
+  // Messages come from the server in English; shown in the page language.
+  const error =
+    state.status === "error"
+      ? { ...state, message: translateMessage(state.message, lang), fieldErrors: translateFieldErrors(state.fieldErrors, lang) }
+      : null;
   const values = error?.values ?? {};
   const field = "mt-1 w-full rounded-lg border bg-white px-3 py-2.5 text-sm focus:border-forest focus:outline-none";
   const border = (name: SiteVisitFields) => (error?.fieldErrors[name] ? "border-red-600" : "border-line");
@@ -148,7 +154,7 @@ function SiteVisitFormRound({ propertyId, propertyCode, settings, whatsappHref, 
       )}
 
       <label className="block text-sm font-medium">
-        Day
+        {f.day}
         <select
           name="visitDate"
           required
@@ -159,11 +165,11 @@ function SiteVisitFormRound({ propertyId, propertyCode, settings, whatsappHref, 
           className={`${field} ${border("visitDate")}`}
         >
           <option value="" disabled>
-            {today ? (dates.length ? "Choose a day" : "No days available — please call us") : "Loading days…"}
+            {today ? (dates.length ? f.chooseDay : f.noDays) : f.loadingDays}
           </option>
           {dates.map((date) => (
             <option key={date} value={date}>
-              {formatVisitDate(date)}
+              {formatVisitDate(date, false, lang)}
             </option>
           ))}
         </select>
@@ -171,7 +177,7 @@ function SiteVisitFormRound({ propertyId, propertyCode, settings, whatsappHref, 
       </label>
 
       <fieldset aria-describedby={describedBy("slot")}>
-        <legend className="text-sm font-medium">Time</legend>
+        <legend className="text-sm font-medium">{f.time}</legend>
         <div className="mt-1 flex flex-wrap gap-2">
           {settings.visit_slots.map((slot) => (
             <label
@@ -185,7 +191,7 @@ function SiteVisitFormRound({ propertyId, propertyCode, settings, whatsappHref, 
                 defaultChecked={values.slot === slot}
                 className="h-4 w-4 accent-forest"
               />
-              {formatSlot(slot)}
+              {formatSlot(slot, lang)}
             </label>
           ))}
         </div>
@@ -193,7 +199,7 @@ function SiteVisitFormRound({ propertyId, propertyCode, settings, whatsappHref, 
       </fieldset>
 
       <label className="block text-sm font-medium">
-        Your name
+        {f.name}
         <input
           name="name"
           autoComplete="name"
@@ -208,14 +214,14 @@ function SiteVisitFormRound({ propertyId, propertyCode, settings, whatsappHref, 
       </label>
       <div className="grid grid-cols-[1fr_6rem] gap-3">
         <label className="block text-sm font-medium">
-          Mobile number
+          {f.mobile}
           <input
             name="phone"
             type="tel"
             inputMode="tel"
             autoComplete="tel-national"
             required
-            placeholder="10-digit mobile"
+            placeholder={f.mobilePlaceholder}
             defaultValue={values.phone}
             aria-invalid={Boolean(error?.fieldErrors.phone)}
             aria-describedby={describedBy("phone")}
@@ -224,7 +230,7 @@ function SiteVisitFormRound({ propertyId, propertyCode, settings, whatsappHref, 
           {fieldError("phone")}
         </label>
         <label className="block text-sm font-medium">
-          People
+          {f.people}
           <input
             name="visitors"
             type="number"
@@ -240,7 +246,7 @@ function SiteVisitFormRound({ propertyId, propertyCode, settings, whatsappHref, 
         </label>
       </div>
       <label className="block text-sm font-medium">
-        Email <span className="font-normal text-muted">(optional, for the confirmation)</span>
+        {f.email} <span className="font-normal text-muted">{f.optionalConfirmation}</span>
         <input
           name="email"
           type="email"
@@ -254,7 +260,7 @@ function SiteVisitFormRound({ propertyId, propertyCode, settings, whatsappHref, 
         {fieldError("email")}
       </label>
       <label className="block text-sm font-medium">
-        Message <span className="font-normal text-muted">(optional)</span>
+        {f.message} <span className="font-normal text-muted">{f.optional}</span>
         <textarea
           name="message"
           rows={2}
@@ -283,14 +289,14 @@ function SiteVisitFormRound({ propertyId, propertyCode, settings, whatsappHref, 
         className="flex w-full items-center justify-center gap-2 rounded-lg bg-forest px-4 py-3 text-sm font-semibold text-white hover:bg-forest-dark disabled:opacity-70"
       >
         {pending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
-        {pending ? "Sending…" : `Request a visit to ${propertyCode}`}
+        {pending ? f.sending : f.requestVisit(propertyCode)}
       </button>
       {tokenWait && !token && (
         <p className="text-xs text-muted" role="status">
-          Checking you&apos;re not a robot… press send again in a moment.
+          {f.checking}
         </p>
       )}
-      <p className="text-xs text-muted">Free, no obligation. Our team calls to confirm the time and meeting point.</p>
+      <p className="text-xs text-muted">{f.visitNote}</p>
     </form>
   );
 }

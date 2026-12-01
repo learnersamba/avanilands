@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { Container } from "@/components/ui";
+import { i18n, type Lang } from "@/i18n";
 
 /** Title band at the top of inner pages, with optional breadcrumbs. */
 export function PageHero({
@@ -9,19 +10,23 @@ export function PageHero({
   subtitle,
   crumbs = [],
   children,
+  lang = "en",
 }: {
   title: string;
   subtitle?: string;
   crumbs?: { href: string; label: string }[];
   children?: ReactNode;
+  /** Crumb hrefs are given already in the page language; this sets "Home". */
+  lang?: Lang;
 }) {
+  const { t, lp } = i18n(lang);
   return (
     <section className="bg-contours bg-forest-dark text-white">
       <Container className="py-10 sm:py-14 lg:py-16">
         {crumbs.length > 0 && (
-          <nav aria-label="Breadcrumb" className="mb-4 text-sm text-white/70">
+          <nav aria-label={t.breadcrumb.label} className="mb-4 text-sm text-white/70">
             <ol className="flex flex-wrap items-center gap-2">
-              <li><Link href="/" className="inline-block py-1.5 hover:text-sand">Home</Link></li>
+              <li><Link href={lp("/")} className="inline-block py-1.5 hover:text-sand">{t.breadcrumb.home}</Link></li>
               {crumbs.map((crumb) => (
                 <li key={crumb.href} className="flex items-center gap-2">
                   <span aria-hidden>/</span>

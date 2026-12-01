@@ -12,6 +12,7 @@
  * This file has no server or browser code so it can be unit-tested.
  */
 
+import { type Lang, localePath } from "@/i18n/config";
 import type { AreaUnit } from "@/lib/format";
 
 export const sorts = {
@@ -179,9 +180,13 @@ export function toQueryString(filters: ListingFilters, options: { page?: boolean
   return out.toString().replace(/%2C/g, ",");
 }
 
-export function listingHref(filters: ListingFilters, options?: { page?: boolean; sort?: boolean }): string {
+export function listingHref(
+  filters: ListingFilters,
+  options?: { page?: boolean; sort?: boolean },
+  lang: Lang = "en",
+): string {
   const query = toQueryString(filters, options);
-  return query ? `/land?${query}` : "/land";
+  return localePath(lang, query ? `/land?${query}` : "/land");
 }
 
 /** True when anything narrows the results (sort and page don't count). */

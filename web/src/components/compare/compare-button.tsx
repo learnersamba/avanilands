@@ -3,6 +3,7 @@
 import { Check, Plus } from "lucide-react";
 import { useState } from "react";
 
+import { useLang } from "@/i18n/client";
 import { maxCompare } from "@/lib/compare";
 import {
   addPick,
@@ -20,6 +21,7 @@ export function CompareButton({
   variant?: "card" | "page";
 }) {
   const picks = useComparePicks();
+  const { t } = useLang();
   const [full, setFull] = useState(false);
   const picked = picks.some((p) => p.code === pick.code);
 
@@ -38,11 +40,7 @@ export function CompareButton({
         type="button"
         onClick={onClick}
         aria-pressed={picked}
-        aria-label={
-          picked
-            ? `Remove ${pick.code} from comparison`
-            : `Compare ${pick.code}`
-        }
+        aria-label={picked ? t.compare.remove(pick.code) : t.compare.add(pick.code)}
         className={
           variant === "card"
             ? `inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
@@ -62,15 +60,14 @@ export function CompareButton({
         ) : (
           <Plus className="h-4 w-4" aria-hidden />
         )}
-        {picked ? "Comparing" : "Compare"}
+        {picked ? t.compare.comparing : t.compare.button}
       </button>
       {full && !picked && (
         <span
           role="alert"
           className="absolute bottom-full right-0 z-20 mb-2 w-56 rounded-lg bg-ink px-3 py-2 text-xs text-white shadow-lg"
         >
-          You can compare {maxCompare} at a time. Remove one from the compare
-          list first.
+          {t.compare.full(maxCompare)}
         </span>
       )}
     </span>

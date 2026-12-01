@@ -1,5 +1,7 @@
 import type { Amenity, LocationSummary, PropertyType } from "@/lib/data";
-import { facingLabels, formatNumber, formatRupeesShort, unitLabel } from "@/lib/format";
+import { dict, type Lang } from "@/i18n";
+import { typeName } from "@/i18n/terms";
+import { facingLabel, formatNumber, formatRupeesShort, unitLabel } from "@/lib/format";
 import { type ListingFilters, withChanges } from "@/lib/listing";
 
 export type FilterOptions = {
@@ -11,11 +13,14 @@ export type FilterOptions = {
 export type Chip = { label: string; without: ListingFilters };
 
 /** One removable chip per active filter, each with the filters it leaves. */
-export function filterChips(filters: ListingFilters, options: FilterOptions): Chip[] {
+export function filterChips(filters: ListingFilters, options: FilterOptions, lang: Lang = "en"): Chip[] {
   const chips: Chip[] = [];
+  const t = dict(lang).filters;
+  const r = (value: number) => formatRupeesShort(value, lang);
   if (filters.q) chips.push({ label: `“${filters.q}”`, without: withChanges(filters, { q: "" }) });
   for (const slug of filters.types) {
-    const name = options.types.find((t) => t.seo_slug === slug)?.name ?? slug;
+    const found = options.types.find((type) => type.seo_slug === slug)?.name;
+    const name = found ? typeName(found, lang) : slug;
     chips.push({ label: name, without: withChanges(filters, { types: filters.types.filter((t) => t !== slug) }) });
   }
   for (const slug of filters.cities) {
@@ -25,51 +30,51 @@ export function filterChips(filters: ListingFilters, options: FilterOptions): Ch
   if (filters.min != null || filters.max != null) {
     const label =
       filters.min != null && filters.max != null
-        ? `${formatRupeesShort(filters.min)} – ${formatRupeesShort(filters.max)}`
+        ? `${r(filters.min)} – ${r(filters.max)}`
         : filters.min != null
-          ? `From ${formatRupeesShort(filters.min)}`
-          : `Up to ${formatRupeesShort(filters.max!)}`;
+          ? t.from(r(filters.min))
+          : t.upTo(r(filters.max!));
     chips.push({ label, without: withChanges(filters, { min: null, max: null }) });
   }
   if (filters.areaMin != null || filters.areaMax != null) {
-    const unit = unitLabel(filters.unit);
+    const unit = unitLabel(filters.unit, lang);
     const label =
       filters.areaMin != null && filters.areaMax != null
         ? `${formatNumber(filters.areaMin)}–${formatNumber(filters.areaMax)} ${unit}`
         : filters.areaMin != null
           ? `${formatNumber(filters.areaMin)}+ ${unit}`
-          : `Up to ${formatNumber(filters.areaMax!)} ${unit}`;
+          : t.upTo(`${formatNumber(filters.areaMax!)} ${unit}`);
     chips.push({ label, without: withChanges(filters, { areaMin: null, areaMax: null }) });
   }
   if (filters.road != null) {
-    chips.push({ label: `Road ${formatNumber(filters.road)} ft+`, without: withChanges(filters, { road: null }) });
+    chips.push({ label: t.roadChip(formatNumber(filters.road)), without: withChanges(filters, { road: null }) });
   }
   for (const facing of filters.facings) {
     chips.push({
-      label: `${facingLabels[facing]} facing`,
+      label: t.facingChip(facingLabel(facing, lang)),
       without: withChanges(filters, { facings: filters.facings.filter((f) => f !== facing) }),
     });
   }
   for (const availability of filters.availability) {
     chips.push({
-      label: availability[0].toUpperCase() + availability.slice(1),
+      label: dict(lang).status[availability],
       without: withChanges(filters, { availability: filters.availability.filter((a) => a !== availability) }),
     });
   }
   for (const id of filters.amenities) {
-    const name = options.amenities.find((a) => a.id === id)?.name ?? `Amenity ${id}`;
+    const name = options.amenities.find((a) => a.id === id)?.name ?? t.amenity(id);
     chips.push({ label: name, without: withChanges(filters, { amenities: filters.amenities.filter((a) => a !== id) }) });
   }
-  if (filters.approved) chips.push({ label: "Approved only", without: withChanges(filters, { approved: false }) });
+  if (filters.approved) chips.push({ label: t.approvedChip, without: withChanges(filters, { approved: false }) });
   return chips;
 }
 
 /** "Plots for sale in Anakapalli" style heading for the current filters. */
-export function listingTitle(filters: ListingFilters, options: FilterOptions): string {
+export function listingTitle(filters: ListingFilters, options: FilterOptions, lang: Lang = "en"): string {
   const type =
     filters.types.length === 1 ? options.types.find((t) => t.seo_slug === filters.types[0])?.name : undefined;
   const city =
     filters.cities.length === 1 ? options.locations.find((l) => l.slug === filters.cities[0])?.city : undefined;
-  const what = type ? `${type.replace(/ Plot$/, " plots").replace(/ Land$/, " land")}` : "Land";
-  return city ? `${what} for sale in ${city}` : `${what} for sale`;
+  const t = dict(lang).listing;
+  return t.title(t.what(type ? typeName(type, lang) : null), city ?? null);
 }

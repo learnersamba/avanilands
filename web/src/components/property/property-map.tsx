@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useLang } from "@/i18n/client";
 
 /** Map tiles: OpenStreetMap by default; set NEXT_PUBLIC_MAP_TILE_URL for a commercial provider at launch. */
 const tileUrl = process.env.NEXT_PUBLIC_MAP_TILE_URL || "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
@@ -15,6 +16,7 @@ const pin = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 42" width="
  * exact = pin; otherwise a ~1 km circle around the rounded position (decision 18).
  */
 export function PropertyMap({ lat, lng, exact, label }: { lat: number; lng: number; exact: boolean; label: string }) {
+  const { t } = useLang();
   const container = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
 
@@ -67,7 +69,7 @@ export function PropertyMap({ lat, lng, exact, label }: { lat: number; lng: numb
     <div
       ref={container}
       role="region"
-      aria-label={exact ? `Map showing ${label}` : `Map showing the area around ${label}`}
+      aria-label={exact ? t.gallery.map(label) : t.gallery.mapArea(label)}
       className="relative z-0 aspect-[16/10] w-full overflow-hidden rounded-xl bg-line sm:aspect-[16/9]"
     />
   );

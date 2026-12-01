@@ -5,28 +5,16 @@ import type { FormEvent, ReactNode } from "react";
 import { useRef } from "react";
 
 import type { FilterOptions } from "@/components/listing/filter-labels";
-import { facingLabels } from "@/lib/format";
+import { useLang } from "@/i18n/client";
+import { typeName } from "@/i18n/terms";
+import { facingLabel, formatRupeesShort } from "@/lib/format";
 import { facings, type ListingFilters, parseListingParams } from "@/lib/listing";
 
-const budgetSteps = [
-  { value: 1000000, label: "₹10 L" },
-  { value: 2500000, label: "₹25 L" },
-  { value: 5000000, label: "₹50 L" },
-  { value: 7500000, label: "₹75 L" },
-  { value: 10000000, label: "₹1 Cr" },
-  { value: 20000000, label: "₹2 Cr" },
-  { value: 50000000, label: "₹5 Cr" },
-];
+const budgetSteps = [1000000, 2500000, 5000000, 7500000, 10000000, 20000000, 50000000];
 
 const roadWidths = [20, 30, 40, 60, 80];
 
-const unitOptions = [
-  { value: "sq_yd", label: "sq yd" },
-  { value: "sq_ft", label: "sq ft" },
-  { value: "cent", label: "cents" },
-  { value: "gunta", label: "guntas" },
-  { value: "acre", label: "acres" },
-];
+const unitOptions = ["sq_yd", "sq_ft", "cent", "gunta", "acre"] as const;
 
 /** The filters as they are in the form right now. */
 export function readFilterForm(form: HTMLFormElement, current: ListingFilters): ListingFilters {
@@ -53,6 +41,8 @@ export function FilterForm({
   footer?: ReactNode;
 }) {
   const formRef = useRef<HTMLFormElement>(null);
+  const { lang, t, lp } = useLang();
+  const f = t.filters;
   const changed = () => formRef.current && onChange(readFilterForm(formRef.current, filters));
   const typed = (target: EventTarget) =>
     target instanceof HTMLInputElement && (target.type === "text" || target.type === "number" || target.type === "search");
@@ -65,7 +55,7 @@ export function FilterForm({
   return (
     <form
       ref={formRef}
-      action="/land"
+      action={lp("/land")}
       method="get"
       onSubmit={(event: FormEvent) => {
         event.preventDefault();
@@ -83,7 +73,7 @@ export function FilterForm({
 
       <div>
         <label htmlFor={`${idPrefix}-q`} className={label}>
-          Search
+          {f.search}
         </label>
         <div className="relative">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden />
@@ -93,14 +83,14 @@ export function FilterForm({
             type="search"
             defaultValue={filters.q}
             maxLength={100}
-            placeholder="Place, locality or code"
+            placeholder={f.searchPlaceholder}
             className={`${field} pl-9`}
           />
         </div>
       </div>
 
       <fieldset>
-        <legend className={label}>Property type</legend>
+        <legend className={label}>{f.type}</legend>
         {options.types.map((type) => (
           <label key={type.id} className={check}>
             <input
@@ -110,13 +100,13 @@ export function FilterForm({
               defaultChecked={filters.types.includes(type.seo_slug)}
               className="h-4 w-4 accent-forest"
             />
-            {type.name}
+            {typeName(type.name, lang)}
           </label>
         ))}
       </fieldset>
 
       <fieldset>
-        <legend className={label}>Location</legend>
+        <legend className={label}>{f.location}</legend>
         {options.locations.map((location) => (
           <label key={location.id} className={check}>
             <input
@@ -133,25 +123,25 @@ export function FilterForm({
       </fieldset>
 
       <fieldset>
-        <legend className={label}>Budget</legend>
+        <legend className={label}>{f.budget}</legend>
         <div className="grid grid-cols-2 gap-2">
-          <select name="min" defaultValue={filters.min ?? ""} aria-label="Minimum budget" className={field}>
-            <option value="">No min</option>
+          <select name="min" defaultValue={filters.min ?? ""} aria-label={f.minBudget} className={field}>
+            <option value="">{f.noMin}</option>
             {budgetSteps.map((step) => (
-              <option key={step.value} value={step.value}>{step.label}</option>
+              <option key={step} value={step}>{formatRupeesShort(step, lang)}</option>
             ))}
           </select>
-          <select name="max" defaultValue={filters.max ?? ""} aria-label="Maximum budget" className={field}>
-            <option value="">No max</option>
+          <select name="max" defaultValue={filters.max ?? ""} aria-label={f.maxBudget} className={field}>
+            <option value="">{f.noMax}</option>
             {budgetSteps.map((step) => (
-              <option key={step.value} value={step.value}>{step.label}</option>
+              <option key={step} value={step}>{formatRupeesShort(step, lang)}</option>
             ))}
           </select>
         </div>
       </fieldset>
 
       <fieldset>
-        <legend className={label}>Area</legend>
+        <legend className={label}>{f.area}</legend>
         <div className="grid grid-cols-[1fr_1fr_auto] gap-2">
           <input
             name="area_min"
@@ -160,8 +150,8 @@ export function FilterForm({
             step="any"
             inputMode="decimal"
             defaultValue={filters.areaMin ?? ""}
-            placeholder="Min"
-            aria-label="Minimum area"
+            placeholder={f.min}
+            aria-label={f.minArea}
             className={field}
           />
           <input
@@ -171,13 +161,13 @@ export function FilterForm({
             step="any"
             inputMode="decimal"
             defaultValue={filters.areaMax ?? ""}
-            placeholder="Max"
-            aria-label="Maximum area"
+            placeholder={f.max}
+            aria-label={f.maxArea}
             className={field}
           />
-          <select name="unit" defaultValue={filters.unit} aria-label="Area unit" className={`${field} w-24`}>
+          <select name="unit" defaultValue={filters.unit} aria-label={f.unit} className={`${field} w-24`}>
             {unitOptions.map((unit) => (
-              <option key={unit.value} value={unit.value}>{unit.label}</option>
+              <option key={unit} value={unit}>{t.units[unit].many}</option>
             ))}
           </select>
         </div>
@@ -185,18 +175,18 @@ export function FilterForm({
 
       <div>
         <label htmlFor={`${idPrefix}-road`} className={label}>
-          Road width
+          {f.road}
         </label>
         <select id={`${idPrefix}-road`} name="road" defaultValue={filters.road ?? ""} className={field}>
-          <option value="">Any road</option>
+          <option value="">{f.anyRoad}</option>
           {roadWidths.map((width) => (
-            <option key={width} value={width}>{width} ft or wider</option>
+            <option key={width} value={width}>{f.roadWidth(width)}</option>
           ))}
         </select>
       </div>
 
       <fieldset>
-        <legend className={label}>Facing</legend>
+        <legend className={label}>{f.facing}</legend>
         <div className="grid grid-cols-2 gap-x-3">
           {facings.map((facing) => (
             <label key={facing} className={check}>
@@ -207,7 +197,7 @@ export function FilterForm({
                 defaultChecked={filters.facings.includes(facing)}
                 className="h-4 w-4 accent-forest"
               />
-              {facingLabels[facing]}
+              {facingLabel(facing, lang)}
             </label>
           ))}
         </div>
@@ -216,11 +206,11 @@ export function FilterForm({
       {options.amenities.length > 0 && (
         <details open={filters.amenities.length > 0} className="group">
           <summary className={`${label} flex cursor-pointer items-center justify-between`}>
-            Amenities
-            <span className="text-xs font-normal text-muted group-open:hidden">Show</span>
+            {f.amenities}
+            <span className="text-xs font-normal text-muted group-open:hidden">{f.showAmenities}</span>
           </summary>
           <fieldset>
-          <legend className="sr-only">Amenities</legend>
+          <legend className="sr-only">{f.amenities}</legend>
           {options.amenities.map((amenity) => (
             <label key={amenity.id} className={check}>
               <input
@@ -238,11 +228,11 @@ export function FilterForm({
       )}
 
       <fieldset>
-        <legend className={label}>Show</legend>
+        <legend className={label}>{f.show}</legend>
         {[
-          { value: "", label: "Available and reserved" },
-          { value: "available", label: "Available only" },
-          { value: "available,reserved,sold", label: "Include sold land" },
+          { value: "", label: f.availableReserved },
+          { value: "available", label: f.availableOnly },
+          { value: "available,reserved,sold", label: f.includeSold },
         ].map((option) => (
           <label key={option.label} className={check}>
             <input
@@ -257,19 +247,19 @@ export function FilterForm({
         ))}
         <label className={`${check} mt-2`}>
           <input type="checkbox" name="approved" value="1" defaultChecked={filters.approved} className="h-4 w-4 accent-forest" />
-          Approved layouts only
+          {f.approvedOnly}
         </label>
       </fieldset>
 
       {footer}
       {/* Pressing Enter in a field needs a submit button in the form. */}
       <button type="submit" className="sr-only">
-        Apply filters
+        {f.apply}
       </button>
       {/* Without JavaScript the changes can't apply by themselves, so show the button. */}
       <noscript>
         <button type="submit" className="w-full rounded-lg bg-forest px-4 py-3 text-sm font-semibold text-white">
-          Apply filters
+          {f.apply}
         </button>
       </noscript>
     </form>

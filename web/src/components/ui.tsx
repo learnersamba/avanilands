@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 
+import { dict, type Lang } from "@/i18n";
+
 /**
  * Vertical space for a page section, the same on every page: smaller on
  * phones so short pages don't need long scrolling.
@@ -91,13 +93,13 @@ const statusStyles = {
   sold: "bg-sold text-white shadow-sm shadow-sold/40",
 } as const;
 
-export function StatusBadge({ status }: { status: keyof typeof statusStyles }) {
+export function StatusBadge({ status, lang = "en" }: { status: keyof typeof statusStyles; lang?: Lang }) {
   return (
     <span
       className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${statusStyles[status]}`}
     >
       {status !== "available" && <span className="h-1.5 w-1.5 rounded-full bg-white" aria-hidden />}
-      {status === "available" ? "Available" : status === "reserved" ? "Reserved" : "Sold"}
+      {dict(lang).status[status]}
     </span>
   );
 }
@@ -106,9 +108,11 @@ export function StatusBadge({ status }: { status: keyof typeof statusStyles }) {
 export function StatusRibbon({
   status,
   size = "md",
+  lang = "en",
 }: {
   status: "available" | "reserved" | "sold";
   size?: "sm" | "md";
+  lang?: Lang;
 }) {
   if (status === "available") return null;
   const band =
@@ -121,11 +125,11 @@ export function StatusRibbon({
       aria-hidden
     >
       <div
-        className={`absolute -rotate-45 text-center font-bold uppercase tracking-[0.25em] text-white shadow-lg ${band} ${
+        className={`absolute -rotate-45 text-center font-bold uppercase text-white shadow-lg ${lang === "en" ? "tracking-[0.25em]" : "tracking-normal"} ${band} ${
           status === "sold" ? "bg-sold" : "bg-reserved"
         }`}
       >
-        {status === "sold" ? "Sold" : "Reserved"}
+        {dict(lang).statusShort[status]}
       </div>
     </div>
   );

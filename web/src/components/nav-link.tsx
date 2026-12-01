@@ -15,7 +15,7 @@ const current = "text-sand after:opacity-100";
  * pre-built with the plain link and the highlight streams in. Without the
  * Suspense boundary, `next build` stops on pages like /no-longer-available.
  */
-export function NavLink({ href, children }: { href: string; children: ReactNode }) {
+export function NavLink({ href, home = false, children }: { href: string; home?: boolean; children: ReactNode }) {
   return (
     <Suspense
       fallback={
@@ -24,14 +24,17 @@ export function NavLink({ href, children }: { href: string; children: ReactNode 
         </Link>
       }
     >
-      <ActiveNavLink href={href}>{children}</ActiveNavLink>
+      <ActiveNavLink href={href} home={home}>
+        {children}
+      </ActiveNavLink>
     </Suspense>
   );
 }
 
-function ActiveNavLink({ href, children }: { href: string; children: ReactNode }) {
+function ActiveNavLink({ href, home, children }: { href: string; home: boolean; children: ReactNode }) {
   const pathname = usePathname();
-  const active = href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+  // The home link ("/" or "/te") is current only on the home page itself.
+  const active = home ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
   return (
     <Link href={href} aria-current={active ? "page" : undefined} className={`${base} ${active ? current : idle}`}>
       {children}

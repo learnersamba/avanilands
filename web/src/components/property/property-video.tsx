@@ -2,12 +2,14 @@
 
 import { Play } from "lucide-react";
 import { useState } from "react";
+import { useLang } from "@/i18n/client";
 
 /**
  * YouTube "lite" player: shows the thumbnail and loads YouTube's player
  * only when tapped (saves ~1 MB on every page view). Privacy-enhanced mode.
  */
 export function YouTubeVideo({ id, title }: { id: string; title: string }) {
+  const { t } = useLang();
   const [playing, setPlaying] = useState(false);
   if (playing) {
     return (
@@ -25,7 +27,7 @@ export function YouTubeVideo({ id, title }: { id: string; title: string }) {
       type="button"
       onClick={() => setPlaying(true)}
       className="group relative block aspect-video w-full overflow-hidden rounded-xl bg-ink"
-      aria-label={`Play video: ${title}`}
+      aria-label={t.gallery.play(title)}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img

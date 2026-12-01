@@ -5,6 +5,8 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { buttonClasses } from "@/components/ui";
+import { useLang } from "@/i18n/client";
+import { englishPath } from "@/i18n/config";
 import { pageKey, searchFilters } from "@/lib/analytics";
 import { attributionFromUrl } from "@/lib/attribution";
 import {
@@ -38,7 +40,9 @@ const noSubscription = () => () => {};
  * Browsers that send Global Privacy Control are not asked and not tracked.
  */
 export function Marketing({ pixelId, enabled }: Props) {
-  const pathname = usePathname();
+  const { t } = useLang();
+  // /te pages follow the same rules as their English addresses.
+  const pathname = englishPath(usePathname());
   const params = useSearchParams();
   const search = params.toString();
   const active = enabled && /^\d{5,20}$/.test(pixelId);
@@ -93,26 +97,24 @@ export function Marketing({ pixelId, enabled }: Props) {
       className="fixed inset-x-3 bottom-3 z-50 rounded-xl border border-line bg-white p-5 text-ink shadow-2xl sm:left-5 sm:right-auto sm:max-w-md"
     >
       <h2 id="consent-title" className="font-serif text-lg text-forest">
-        Cookies for our ads
+        {t.consent.title}
       </h2>
       <p className="mt-2 text-sm leading-relaxed text-ink/80">
-        Our website works without cookies. With your permission, we also use Meta (Facebook and Instagram) cookies
-        to measure our ads and to show them to people likely to be interested in land. Meta receives details of
-        your visit and may combine them with what it already knows about you.
+        {t.consent.text1}
       </p>
       <p className="mt-2 text-sm leading-relaxed text-ink/80">
-        Saying no changes nothing on the website. You can change your mind at any time under{" "}
-        <strong className="font-medium">Cookie choices</strong> at the bottom of every page.{" "}
-        <Link href="/privacy" className="font-medium text-forest underline">
-          Privacy policy
+        {t.consent.text2Before} <strong className="font-medium">{t.consent.cookieChoices}</strong>{" "}
+        {t.consent.text2After}{" "}
+        <Link href="/privacy" hrefLang="en" className="font-medium text-forest underline">
+          {t.consent.privacy}
         </Link>
       </p>
       <div className="mt-4 grid grid-cols-2 gap-3">
         <button type="button" onClick={() => choose("denied")} className={buttonClasses("outline", "px-3 py-2.5")}>
-          No thanks
+          {t.consent.no}
         </button>
         <button type="button" onClick={() => choose("granted")} className={buttonClasses("primary", "px-3 py-2.5")}>
-          Allow ad cookies
+          {t.consent.yes}
         </button>
       </div>
     </section>

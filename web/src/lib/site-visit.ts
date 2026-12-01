@@ -41,21 +41,25 @@ export function availableVisitDates(settings: VisitSettings, today: string): str
   return dates;
 }
 
-/** "2026-11-14" → "Sat, 14 Nov" (with the year when asked: "Sat, 14 Nov 2026"). */
-export function formatVisitDate(date: string, withYear = false): string {
+/** "2026-11-14" → "Sat, 14 Nov" (with the year when asked: "Sat, 14 Nov 2026"); Telugu names on /te. */
+export function formatVisitDate(date: string, withYear = false, lang: "en" | "te" = "en"): string {
   const parts = Object.fromEntries(
-    new Intl.DateTimeFormat("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })
+    new Intl.DateTimeFormat(lang === "te" ? "te-IN" : "en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })
       .formatToParts(new Date(`${date}T00:00:00Z`))
       .map((part) => [part.type, part.value]),
   );
   return `${parts.weekday}, ${parts.day} ${parts.month}${withYear ? ` ${parts.year}` : ""}`;
 }
 
-/** "15:00" → "3:00 pm" */
-export function formatSlot(slot: string): string {
+/** "15:00" → "3:00 pm" (Telugu: "మధ్యాహ్నం 3:00"). */
+export function formatSlot(slot: string, lang: "en" | "te" = "en"): string {
   const [hours, minutes] = slot.split(":").map(Number);
-  const suffix = hours >= 12 ? "pm" : "am";
-  return `${hours % 12 || 12}:${String(minutes).padStart(2, "0")} ${suffix}`;
+  const time = `${hours % 12 || 12}:${String(minutes).padStart(2, "0")}`;
+  if (lang === "te") {
+    const part = hours < 12 ? "ఉదయం" : hours < 16 ? "మధ్యాహ్నం" : hours < 19 ? "సాయంత్రం" : "రాత్రి";
+    return `${part} ${time}`;
+  }
+  return `${time} ${hours >= 12 ? "pm" : "am"}`;
 }
 
 export const siteVisitSchema = z.object({

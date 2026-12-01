@@ -8,6 +8,8 @@ import { usePrefill } from "@/components/account/use-prefill";
 import { AttributionInput } from "@/components/consent/attribution-input";
 import { useMetaEventOnce } from "@/components/consent/meta-events";
 import { Turnstile } from "@/components/enquiry/turnstile";
+import { useLang } from "@/i18n/client";
+import { translateFieldErrors, translateMessage } from "@/i18n/messages";
 import { contactMethods, type EnquiryFields, type EnquiryState } from "@/lib/enquiry";
 
 const initial: EnquiryState = { status: "idle" };
@@ -60,6 +62,8 @@ function EnquiryFormRound({
   onAnother,
 }: Props & { onAnother: () => void }) {
   const [state, action, pending] = useActionState(sendOrExplain, initial);
+  const { lang, t } = useLang();
+  const f = t.forms;
   const formRef = useRef<HTMLFormElement>(null);
   usePrefill(formRef);
   // One key per form, made on the first send (not while rendering, which also
@@ -81,10 +85,9 @@ function EnquiryFormRound({
     return (
       <div role="status" className="rounded-xl bg-available/10 p-5 text-ink">
         <CheckCircle2 className="h-8 w-8 text-available" aria-hidden />
-        <p className="mt-3 font-serif text-xl text-forest">Thank you — we&apos;ve got your enquiry</p>
+        <p className="mt-3 font-serif text-xl text-forest">{f.thanksEnquiry}</p>
         <p className="mt-1 text-sm">
-          Your reference is <strong className="font-semibold">{state.reference}</strong>. Our team will contact you
-          soon.
+          {f.reference} <strong className="font-semibold">{state.reference}</strong>. {f.willContact}
         </p>
         {whatsappHref && (
           <a
@@ -93,17 +96,21 @@ function EnquiryFormRound({
             rel="noopener"
             className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-forest hover:underline"
           >
-            <MessageCircle className="h-4 w-4" aria-hidden /> Need a faster reply? WhatsApp us
+            <MessageCircle className="h-4 w-4" aria-hidden /> {f.fasterReply}
           </a>
         )}
         <button type="button" onClick={onAnother} className="mt-4 block text-sm text-muted underline">
-          Send another enquiry
+          {f.another}
         </button>
       </div>
     );
   }
 
-  const error = state.status === "error" ? state : null;
+  // Messages come from the server in English; shown in the page language.
+  const error =
+    state.status === "error"
+      ? { ...state, message: translateMessage(state.message, lang), fieldErrors: translateFieldErrors(state.fieldErrors, lang) }
+      : null;
   const values = error?.values ?? {};
   const field = "mt-1 w-full rounded-lg border bg-white px-3 py-2.5 text-sm focus:border-forest focus:outline-none";
   const border = (name: keyof NonNullable<typeof error>["fieldErrors"]) =>
@@ -148,7 +155,7 @@ function EnquiryFormRound({
       )}
 
       <label className="block text-sm font-medium">
-        Your name
+        {f.name}
         <input
           name="name"
           autoComplete="name"
@@ -162,14 +169,14 @@ function EnquiryFormRound({
         {fieldError("name")}
       </label>
       <label className="block text-sm font-medium">
-        Mobile number
+        {f.mobile}
         <input
           name="phone"
           type="tel"
           inputMode="tel"
           autoComplete="tel-national"
           required
-          placeholder="10-digit mobile"
+          placeholder={f.mobilePlaceholder}
           defaultValue={values.phone}
           aria-invalid={Boolean(error?.fieldErrors.phone)}
           aria-describedby={describedBy("phone")}
@@ -178,7 +185,7 @@ function EnquiryFormRound({
         {fieldError("phone")}
       </label>
       <label className="block text-sm font-medium">
-        Email <span className="font-normal text-muted">(optional)</span>
+        {f.email} <span className="font-normal text-muted">{f.optional}</span>
         <input
           name="email"
           type="email"
@@ -192,9 +199,9 @@ function EnquiryFormRound({
         {fieldError("email")}
       </label>
       <fieldset>
-        <legend className="text-sm font-medium">How should we contact you?</legend>
+        <legend className="text-sm font-medium">{f.howContact}</legend>
         <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
-          {Object.entries(contactMethods).map(([value, label]) => (
+          {(Object.keys(contactMethods) as (keyof typeof contactMethods)[]).map((value) => (
             <label key={value} className="flex items-center gap-2 py-1 text-sm">
               <input
                 type="radio"
@@ -203,13 +210,13 @@ function EnquiryFormRound({
                 defaultChecked={(values.preferredContact ?? "phone") === value}
                 className="h-4 w-4 accent-forest"
               />
-              {label}
+              {f.methods[value]}
             </label>
           ))}
         </div>
       </fieldset>
       <label className="block text-sm font-medium">
-        Message <span className="font-normal text-muted">(optional)</span>
+        {f.message} <span className="font-normal text-muted">{f.optional}</span>
         <textarea
           name="message"
           rows={3}
@@ -239,14 +246,14 @@ function EnquiryFormRound({
         className="flex w-full items-center justify-center gap-2 rounded-lg bg-forest px-4 py-3 text-sm font-semibold text-white hover:bg-forest-dark disabled:opacity-70"
       >
         {pending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
-        {pending ? "Sending…" : propertyCode ? `Send enquiry about ${propertyCode}` : "Send enquiry"}
+        {pending ? f.sending : propertyCode ? f.sendAbout(propertyCode) : f.send}
       </button>
       {tokenWait && !token && (
         <p className="text-xs text-muted" role="status">
-          Checking you&apos;re not a robot… press send again in a moment.
+          {f.checking}
         </p>
       )}
-      <p className="text-xs text-muted">We use your details only to reply to this enquiry.</p>
+      <p className="text-xs text-muted">{f.privacyNote}</p>
     </form>
   );
 }

@@ -84,7 +84,9 @@ export function distanceKm(a: Located, b: Located): number | null {
 }
 
 /** "about 12 km", "under 1 km" */
-export function formatDistance(km: number): string {
+export function formatDistance(km: number, lang: "en" | "te" = "en"): string {
+  const value = km < 10 ? km.toFixed(1).replace(/\.0$/, "") : String(Math.round(km));
+  if (lang === "te") return km < 1 ? "1 కి.మీ. లోపు" : `సుమారు ${value} కి.మీ.`;
   if (km < 1) return "under 1 km";
-  return `about ${km < 10 ? km.toFixed(1).replace(/\.0$/, "") : Math.round(km)} km`;
+  return `about ${value} km`;
 }
