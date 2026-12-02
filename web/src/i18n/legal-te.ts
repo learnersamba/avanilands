@@ -6,7 +6,6 @@ import type { LegalContent, LegalKey } from "@/lib/content";
  * Telugu for the legal pages (Terms, Privacy, Disclaimer). A section is shown
  * in Telugu only while its English text is exactly the text translated here;
  * a section edited in the admin shows in English until this file is updated.
- * Telugu pages say that the English version applies if the two differ.
  */
 
 type Section = { heading: string; text: string };

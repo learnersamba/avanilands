@@ -16,8 +16,8 @@ A "తెలుగు" / "English" button in the header (phones too) opens the s
 - **Messages from the enquiry and site-visit forms**: Telugu in `web/src/i18n/messages.ts`.
 - **Terms, Privacy and Disclaimer**: Telugu in `web/src/i18n/legal-te.ts`, matched section by section
   to the English text published in the admin. A section edited in the admin shows in English on the
-  Telugu page (with a note) until its Telugu is added there. Telugu legal pages say the English text
-  applies if the two ever differ. Have the legal advisor's final wording translated the same way.
+  Telugu page until its Telugu is added there. Have the legal advisor's final wording translated the
+  same way.
 
 ## What stays in English
 

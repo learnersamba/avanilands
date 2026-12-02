@@ -112,9 +112,6 @@ export const en = {
     terms: "Terms of use",
     privacy: "Privacy policy",
     disclaimer: "Disclaimer",
-    translationNote: "",
-    partlyEnglish: "",
-    readEnglish: "",
   },
 
   consent: {

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { CompanyDetails } from "@/components/company-details";
 import { PageHero } from "@/components/page-hero";
@@ -29,21 +28,12 @@ export async function LegalPage({
 }) {
   const [settings, site] = await Promise.all([getSiteSettings(), preview ? null : getSiteContent()]);
   const content = localizeLegal(page, preview ?? site!.legal[page], lang);
-  const { t, lp } = i18n(lang);
+  const { lp } = i18n(lang);
   return (
     <>
       <PageHero title={content.title} crumbs={[{ href: lp(paths[page]), label: content.title }]} lang={lang} />
       <Container className="max-w-3xl py-10 sm:py-14">
-        {lang !== "en" && (
-          // A translation for convenience: the English text is the binding one.
-          <p className="rounded-xl bg-sand-light/60 px-4 py-3 text-sm text-forest-dark">
-            {content.translated ? t.legal.translationNote : t.legal.partlyEnglish}{" "}
-            <Link href={paths[page]} hrefLang="en" lang="en" className="font-semibold underline">
-              {t.legal.readEnglish}
-            </Link>
-          </p>
-        )}
-        <div className={lang !== "en" ? "mt-8 space-y-8" : "space-y-8"}>
+        <div className="space-y-8">
           {content.sections.map((section) => (
             <section key={section.heading}>
               <h2 className="font-serif text-2xl text-forest">{section.heading}</h2>
