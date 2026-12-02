@@ -3,6 +3,8 @@
  * Plain functions so they can be unit-tested; rendered by <JsonLd>.
  */
 
+import { placeLabel } from "@/lib/format";
+
 type Settings = {
   company_name: string;
   legal_name?: string;
@@ -61,7 +63,7 @@ const availabilityUrl = {
 export function listingJsonLd(p: ListingInput) {
   const place = {
     "@type": "Place",
-    name: [p.locality, p.city].filter(Boolean).join(", "),
+    name: placeLabel(p.locality, p.city),
     address: {
       "@type": "PostalAddress",
       ...(p.address && { streetAddress: p.address }),

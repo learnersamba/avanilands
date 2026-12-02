@@ -34,6 +34,7 @@ import {
   formatRupees,
   formatRupeesShort,
   formatSqft,
+  placeLabel,
 } from "@/lib/format";
 import { mediaUrl } from "@/lib/media";
 
@@ -331,9 +332,7 @@ function buildRows(items: ComparedProperty[], lang: Lang): Row[] {
     {
       label: c.place,
       cells: items.map((p) =>
-        [p.locality, p.city, p.district !== p.city ? p.district : null]
-          .filter(Boolean)
-          .join(", "),
+        placeLabel(p.locality, p.city, p.district),
       ),
       text: items.map((p) => `${p.locality}${p.city}`),
     },

@@ -6,13 +6,18 @@ import { FilterSidebar, MobileFilters, SortSelect } from "@/components/listing/l
 import { Pagination } from "@/components/listing/pagination";
 import { PropertyGrid } from "@/components/property-card";
 import { ButtonLink, Container } from "@/components/ui";
-import { getAmenities, getLocations, getPropertyTypes, searchListing } from "@/lib/data";
+import { getAmenities, getLocations, getPropertyTypes, getTypeCounts, searchListing } from "@/lib/data";
 import { i18n, type Lang } from "@/i18n";
 import { emptyFilters, type ListingFilters, listingHref, PAGE_SIZE, toSearchArgs } from "@/lib/listing";
 
 export async function getFilterOptions(): Promise<FilterOptions> {
-  const [types, locations, amenities] = await Promise.all([getPropertyTypes(), getLocations(), getAmenities()]);
-  return { types, locations, amenities };
+  const [types, locations, amenities, typeCounts] = await Promise.all([
+    getPropertyTypes(),
+    getLocations(),
+    getAmenities(),
+    getTypeCounts(),
+  ]);
+  return { types, locations, amenities, typeCounts };
 }
 
 /** Filters, result count, sort, results and pages for a set of filters. */

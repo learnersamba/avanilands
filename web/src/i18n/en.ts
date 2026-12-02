@@ -137,14 +137,21 @@ export const en = {
     whereSubtitle: "Growing towns along the coast and the new airport corridor.",
     safeTitle: "Buying land should feel safe",
     safeSubtitle:
-      "We only sell land we would buy ourselves. Every property is checked by our team and lawyers before it is listed.",
+      "We only sell land we would buy ourselves. Our team checks every property before it is listed, and you get the documents to verify with your own lawyer.",
     checklist: "Due-diligence checklist",
-    checklistNote: "Done for every property",
+    checklistNote: "What we check before listing",
     stepsTitle: "From first call to registration",
     reviewsTitle: "What buyers say",
     rating: (stars: number) => `${stars} out of 5`,
     faqTitle: "Things buyers ask us",
     allFaqs: "See all FAQs",
+    planCaption: "Every plot measured and marked: what you see is what you register.",
+    typeCount: (n: number) => (n === 1 ? "1 property" : `${n} properties`),
+    comingSoon: "Coming soon",
+    askTitle: "Looking for something else?",
+    askText: "Tell us the place, size and budget you have in mind. We'll call you when matching land comes up.",
+    askWhatsapp: "WhatsApp us",
+    askEnquiry: "Tell us what you need",
   },
 
   search: {
@@ -243,6 +250,7 @@ export const en = {
     priceOnRequest: "Price on request",
     negotiable: "Negotiable",
     viewDetails: (title: string) => `View details of ${title}`,
+    details: "View details",
   },
 
   about: {
@@ -252,6 +260,18 @@ export const en = {
     vision: "Our vision",
     values: "What we stand for",
     why: "Why buyers choose us",
+    subtitle: "A land company that owns every property it sells, and sells it directly to you.",
+    statProperties: "properties for sale",
+    statTowns: "towns with land",
+    statBrokers: "brokers in between",
+    whoEyebrow: "Who we are",
+    whoTitle: "Land you can buy with confidence",
+    defaultIntro:
+      "We buy land, check its papers, measure and mark it, and then sell it ourselves. There are no agents or third-party sellers: the people you call are the people who own the land, show you the site and help you all the way to registration.",
+    seeLand: "See land for sale",
+    talkToUs: "Talk to us",
+    companyTitle: "The company behind the brand",
+    whySubtitle: "What you can expect on every property we sell.",
   },
 
   faq: {
@@ -285,7 +305,7 @@ export const en = {
 
   listing: {
     crumb: "Land for sale",
-    subtitle: "Approved plots, farm land and agricultural land — every property owned and verified by us.",
+    subtitle: "Plots, farm land and agricultural land — every property owned and checked by us.",
     metaDescription:
       "Approved plots, agricultural land and farm land sold directly by us. Search by place, budget and size.",
     pageSuffix: (page: number) => ` — page ${page}`,
@@ -350,11 +370,14 @@ export const en = {
     roadWidth: (feet: number) => `${feet} ft or wider`,
     facing: "Facing",
     amenities: "Amenities",
-    showAmenities: "Show",
-    show: "Show",
-    availableReserved: "Available and reserved",
-    availableOnly: "Available only",
-    includeSold: "Include sold land",
+    showAmenities: (n: number) => `Show all ${n}`,
+    hideAmenities: "Hide",
+    show: "Status",
+    availableReserved: "For sale (incl. reserved)",
+    availableOnly: "Available now",
+    includeSold: "Also show sold",
+    reset: "Reset",
+    resetLabel: "Clear all filters",
     approvedOnly: "Approved layouts only",
     apply: "Apply filters",
     active: "Active filters",

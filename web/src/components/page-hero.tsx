@@ -10,19 +10,22 @@ export function PageHero({
   subtitle,
   crumbs = [],
   children,
+  compact = false,
   lang = "en",
 }: {
   title: string;
   subtitle?: string;
   crumbs?: { href: string; label: string }[];
   children?: ReactNode;
+  /** A shorter banner, for pages where the content should start high (the listing). */
+  compact?: boolean;
   /** Crumb hrefs are given already in the page language; this sets "Home". */
   lang?: Lang;
 }) {
   const { t, lp } = i18n(lang);
   return (
     <section className="bg-contours bg-forest-dark text-white">
-      <Container className="py-10 sm:py-14 lg:py-16">
+      <Container className={compact ? "py-6 sm:py-8" : "py-10 sm:py-14 lg:py-16"}>
         {crumbs.length > 0 && (
           <nav aria-label={t.breadcrumb.label} className="mb-4 text-sm text-white/70">
             <ol className="flex flex-wrap items-center gap-2">
@@ -36,8 +39,16 @@ export function PageHero({
             </ol>
           </nav>
         )}
-        <h1 className="max-w-3xl font-serif text-[2.4rem] leading-[1.08] sm:text-[3.4rem]">{title}</h1>
-        {subtitle && <p className="mt-5 max-w-2xl text-lg leading-relaxed text-white/75">{subtitle}</p>}
+        <h1
+          className={`max-w-3xl font-serif leading-[1.08] ${compact ? "text-[2rem] sm:text-[2.6rem]" : "text-[2.4rem] sm:text-[3.4rem]"}`}
+        >
+          {title}
+        </h1>
+        {subtitle && (
+          <p className={`max-w-2xl leading-relaxed text-white/75 ${compact ? "mt-2 text-base" : "mt-5 text-lg"}`}>
+            {subtitle}
+          </p>
+        )}
         {children}
       </Container>
     </section>

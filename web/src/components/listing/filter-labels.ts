@@ -8,6 +8,8 @@ export type FilterOptions = {
   types: PropertyType[];
   locations: LocationSummary[];
   amenities: Amenity[];
+  /** Unsold land per type (seo_slug), shown next to each type. */
+  typeCounts?: Record<string, number>;
 };
 
 export type Chip = { label: string; without: ListingFilters };

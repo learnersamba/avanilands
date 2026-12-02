@@ -62,6 +62,22 @@ export const availabilityLabels = {
 
 export type Availability = keyof typeof availabilityLabels;
 
+/**
+ * "Anandapuram, Visakhapatnam". Names that repeat (an area entered with the same
+ * name as its town, or a district named after its city) are shown once.
+ */
+export function placeLabel(...parts: (string | null | undefined)[]): string {
+  const seen = new Set<string>();
+  const names: string[] = [];
+  for (const part of parts) {
+    const name = part?.trim();
+    if (!name || seen.has(name.toLowerCase())) continue;
+    seen.add(name.toLowerCase());
+    names.push(name);
+  }
+  return names.join(", ");
+}
+
 /** Digits only, for tel: and wa.me links. */
 export function digits(value: string): string {
   return value.replace(/\D/g, "");

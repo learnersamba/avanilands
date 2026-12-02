@@ -12,7 +12,9 @@ import {
   getPropertyTypes,
   getRecentProperties,
   getSiteContent,
+  getSiteSettings,
   getTestimonials,
+  getTypeCounts,
 } from "@/lib/data";
 
 export function homeMetadata(lang: Lang): Metadata {
@@ -21,7 +23,7 @@ export function homeMetadata(lang: Lang): Metadata {
 
 /** The home page in one language (/ and /te). */
 export async function HomePage({ lang }: { lang: Lang }) {
-  const [content, faqs, testimonials, banners, featured, recent, locations, types] = await Promise.all([
+  const [content, faqs, testimonials, banners, featured, recent, locations, types, typeCounts, settings] = await Promise.all([
     getSiteContent(),
     getFaqs(),
     getTestimonials(),
@@ -30,6 +32,8 @@ export async function HomePage({ lang }: { lang: Lang }) {
     getRecentProperties(6),
     getLocations(),
     getPropertyTypes(),
+    getTypeCounts(),
+    getSiteSettings(),
   ]);
   return (
     <HomeView
@@ -41,6 +45,8 @@ export async function HomePage({ lang }: { lang: Lang }) {
       recent={recent}
       locations={locations}
       types={types}
+      typeCounts={typeCounts}
+      whatsapp={settings.whatsapp}
       lang={lang}
     />
   );

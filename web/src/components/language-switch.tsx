@@ -9,7 +9,7 @@ import { useLang } from "@/i18n/client";
 import { languageNames, switchLanguagePath } from "@/i18n/config";
 
 const base =
-  "inline-flex items-center gap-1.5 rounded-md border border-sand/50 px-2.5 py-1.5 text-sm font-medium text-white hover:border-sand hover:text-sand";
+  "inline-flex items-center gap-1.5 rounded-md px-1.5 py-1.5 text-sm font-medium text-white/80 transition-colors hover:text-sand sm:px-2";
 
 /**
  * "తెలుగు" on English pages, "English" on Telugu pages: the same page in the
@@ -44,7 +44,8 @@ function SwitchLink({ href, other, className }: { href: string; other: "en" | "t
       title={other === "te" ? t.langSwitch.te : t.langSwitch.en}
       className={`${base} ${className}`}
     >
-      <Languages className="h-4 w-4" aria-hidden />
+      {/* The icon only where there is room; the language name always shows. */}
+      <Languages className="hidden h-4 w-4 min-[400px]:block" aria-hidden />
       {languageNames[other]}
     </Link>
   );

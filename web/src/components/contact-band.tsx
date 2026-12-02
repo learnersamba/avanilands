@@ -31,7 +31,7 @@ export async function ContactBand({ lang = "en" }: { lang?: Lang }) {
               <MessageCircle className="h-4 w-4" aria-hidden /> {t.contactBand.whatsapp}
             </ButtonAnchor>
           )}
-          <ButtonLink href={lp("/contact")} variant="light">
+          <ButtonLink href={lp("/contact")} variant={settings.whatsapp ? "light" : "gold"}>
             <Mail className="h-4 w-4" aria-hidden /> {t.contactBand.enquiry}
           </ButtonLink>
         </div>

@@ -43,7 +43,7 @@ export function CompareButton({
         aria-label={picked ? t.compare.remove(pick.code) : t.compare.add(pick.code)}
         className={
           variant === "card"
-            ? `inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+            ? `inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
                 picked
                   ? "border-forest bg-forest text-white"
                   : "border-line text-ink/75 hover:border-forest hover:text-forest"

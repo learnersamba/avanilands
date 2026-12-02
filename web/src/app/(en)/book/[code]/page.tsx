@@ -7,6 +7,7 @@ import { ButtonLink, Container } from "@/components/ui";
 import { parseCodes } from "@/lib/compare";
 import { getComparison } from "@/lib/data";
 import { features } from "@/lib/features";
+import { placeLabel } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "Request to book",
@@ -61,7 +62,7 @@ async function Booking({
         title: property.title,
         slug: property.slug,
         price: property.price_type === "total" ? property.price : null,
-        place: [property.locality, property.city].filter(Boolean).join(", "),
+        place: placeLabel(property.locality, property.city),
         thumb: property.cover_medium,
       }}
     />

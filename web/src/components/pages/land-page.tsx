@@ -36,7 +36,7 @@ export function LandPage({ searchParams, lang }: { searchParams: SearchParams; l
     <Suspense
       fallback={
         <>
-          <PageHero title={t.listing.crumb} subtitle={t.listing.subtitle} crumbs={crumbs} lang={lang} />
+          <PageHero compact title={t.listing.crumb} subtitle={t.listing.subtitle} crumbs={crumbs} lang={lang} />
           <ListingSkeleton />
         </>
       }
@@ -60,7 +60,7 @@ async function Results({
   const { t } = i18n(lang);
   return (
     <>
-      <PageHero title={listingTitle(filters, options, lang)} subtitle={t.listing.subtitle} crumbs={crumbs} lang={lang} />
+      <PageHero compact title={listingTitle(filters, options, lang)} subtitle={t.listing.subtitle} crumbs={crumbs} lang={lang} />
       <ListingView filters={filters} lang={lang} />
     </>
   );

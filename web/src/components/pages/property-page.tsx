@@ -56,6 +56,7 @@ import {
   formatSqft,
   unitLabel,
   whatsappLink,
+  placeLabel,
 } from "@/lib/format";
 import { env } from "@/lib/env";
 import { features } from "@/lib/features";
@@ -79,7 +80,7 @@ export async function propertyMetadata(params: Params, lang: Lang): Promise<Meta
   const p = page.property;
   const title = p.seo_title ?? p.title;
   const price = p.price_type === "total" && p.price != null ? ` · ${formatRupeesShort(p.price, lang)}` : "";
-  const place = [p.locality, p.city].filter(Boolean).join(", ");
+  const place = placeLabel(p.locality, p.city);
   const area = formatArea(p.area_value, p.area_unit, lang);
   // The SEO description and the property description are admin text (English).
   const description =
@@ -129,7 +130,7 @@ async function PropertyContent({ params, lang }: { params: Params; lang: Lang })
   if (!page) notFound();
   const related = await getRelatedProperties(page.property);
   const p = page.property;
-  const place = [p.locality, p.city, p.district !== p.city ? p.district : null].filter(Boolean).join(", ");
+  const place = placeLabel(p.locality, p.city, p.district);
   const whatsappMessage = pp.whatsappMessage(p.code, p.title);
   const url = `${env.siteUrl}${link(`/land/${p.slug}`)}`;
 

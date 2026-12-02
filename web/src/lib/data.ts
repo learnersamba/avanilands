@@ -83,7 +83,37 @@ export type PublicProperty = {
 export type PropertyCardData = Omit<
   PublicProperty,
   "description" | "legal_notes" | "address" | "seo_title" | "seo_description"
->;
+> & {
+  /** The next photo after the cover (thumb, medium), shown when a card is hovered. */
+  hover_thumb?: string | null;
+  hover_medium?: string | null;
+};
+
+/** Adds each card's second photo (one extra query per list). */
+async function withHoverPhotos<T extends { id: string }>(
+  items: T[],
+): Promise<(T & { hover_thumb: string | null; hover_medium: string | null })[]> {
+  if (items.length === 0) return [];
+  const { data, error } = await createPublicClient()
+    .from("property_images")
+    .select("property_id, path_thumb, path_medium, is_cover, sort_order")
+    .in(
+      "property_id",
+      items.map((item) => item.id),
+    )
+    .eq("is_cover", false)
+    .order("sort_order", { ascending: true });
+  if (error) fail("property photos", error.message);
+  const second = new Map<string, { path_thumb: string; path_medium: string }>();
+  for (const row of data ?? []) {
+    if (!second.has(row.property_id)) second.set(row.property_id, row);
+  }
+  return items.map((item) => ({
+    ...item,
+    hover_thumb: second.get(item.id)?.path_thumb ?? null,
+    hover_medium: second.get(item.id)?.path_medium ?? null,
+  }));
+}
 
 export type SiteSettings = {
   company_name: string;
@@ -173,7 +203,7 @@ export async function getFeaturedProperties(limit = 6): Promise<PropertyCardData
     p_page_size: limit,
   });
   if (error) fail("featured properties", error.message);
-  return (data as { items: PropertyCardData[] }).items;
+  return withHoverPhotos((data as { items: PropertyCardData[] }).items);
 }
 
 export async function getRecentProperties(limit = 6): Promise<PropertyCardData[]> {
@@ -185,7 +215,7 @@ export async function getRecentProperties(limit = 6): Promise<PropertyCardData[]
     p_page_size: limit,
   });
   if (error) fail("recent properties", error.message);
-  return (data as { items: PropertyCardData[] }).items;
+  return withHoverPhotos((data as { items: PropertyCardData[] }).items);
 }
 
 /** One page of search results (the database does the filtering, decision 35). */
@@ -195,7 +225,8 @@ export async function searchListing(args: SearchArgs): Promise<{ total: number; 
   cacheTag("properties");
   const { data, error } = await createPublicClient().rpc("search_properties", args);
   if (error) fail("properties", error.message);
-  return data as { total: number; items: PropertyCardData[] };
+  const page = data as { total: number; items: PropertyCardData[] };
+  return { total: page.total, items: await withHoverPhotos(page.items) };
 }
 
 export type Amenity = { id: number; name: string };
@@ -242,6 +273,21 @@ export async function getPropertyTypes(): Promise<PropertyType[]> {
     .order("sort_order", { ascending: true });
   if (error) fail("property types", error.message);
   return data;
+}
+
+/** How much unsold land each property type has, keyed by its seo_slug. */
+export async function getTypeCounts(): Promise<Record<string, number>> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("properties");
+  const { data, error } = await createPublicClient()
+    .from("public_properties")
+    .select("type_seo_slug")
+    .neq("availability", "sold");
+  if (error) fail("property counts", error.message);
+  const counts: Record<string, number> = {};
+  for (const row of data) counts[row.type_seo_slug] = (counts[row.type_seo_slug] ?? 0) + 1;
+  return counts;
 }
 
 /** Place and type combinations that have land on sale, for landing pages. */
@@ -415,7 +461,7 @@ export async function getRelatedProperties(
       related.push(item);
     }
   }
-  return related.slice(0, 3);
+  return withHoverPhotos(related.slice(0, 3));
 }
 
 export type ComparedProperty = PublicProperty & { amenities: string[] };

@@ -44,16 +44,16 @@ export function Logo({
   const [first, last] = splitBrandName(name);
   const { t, lp } = i18n(lang);
   return (
-    <Link href={lp("/")} className="flex items-center gap-2.5" aria-label={t.nav.homeLink(name)}>
-      <BrandMark className="h-10 w-11 sm:h-11 sm:w-12" />
+    <Link href={lp("/")} className="flex min-w-0 items-center gap-2 sm:gap-2.5" aria-label={t.nav.homeLink(name)}>
+      <BrandMark className="h-9 w-10 shrink-0 sm:h-11 sm:w-12" />
       <span className="flex flex-col">
-        <span className="font-heading text-[1.3rem] font-bold leading-none tracking-[0.01em] sm:text-[1.45rem]">
+        <span className="font-heading text-[1.15rem] font-bold leading-none tracking-[0.01em] min-[400px]:text-[1.3rem] sm:text-[1.45rem]">
           <span className={light ? "text-white" : "text-forest-dark"}>{first}</span>
           <span className={light ? "text-sand" : "text-sand-dark"}>{last}</span>
         </span>
         {descriptor && (
           <span
-            className={`mt-1 hidden text-[9.5px] font-medium leading-none tracking-[0.04em] sm:block ${light ? "text-white/70" : "text-muted"}`}
+            className={`mt-1 hidden text-[11px] font-medium leading-none tracking-[0.03em] sm:block ${light ? "text-white/70" : "text-muted"}`}
           >
             {descriptor}
           </span>
@@ -69,7 +69,7 @@ export async function SiteHeader({ lang }: { lang: Lang }) {
   const links = navLinks(lang);
   return (
     <header className="sticky top-0 z-40 border-b border-sand/20 bg-forest-dark text-white">
-      <Container className="flex h-[4.5rem] items-center justify-between gap-4 lg:gap-6">
+      <Container className="flex h-[4.5rem] items-center justify-between gap-2 sm:gap-4 lg:gap-6">
         <Logo name={settings.company_name} descriptor={settings.tagline} lang={lang} />
         <nav aria-label={t.nav.main} className={`hidden items-center lg:flex ${lang === "en" ? "gap-7" : "gap-5"}`}>
           {links.map((link) => (
@@ -78,7 +78,7 @@ export async function SiteHeader({ lang }: { lang: Lang }) {
             </NavLink>
           ))}
         </nav>
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           {settings.phone && (
             <a
               href={`tel:+${digits(settings.phone)}`}

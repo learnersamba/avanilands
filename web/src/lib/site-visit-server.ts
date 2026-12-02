@@ -9,6 +9,7 @@ import {
   salesSiteVisitEmail,
   type SiteVisitEmailData,
 } from "@/lib/site-visit-emails";
+import { placeLabel } from "@/lib/format";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 type VisitRow = {
@@ -59,7 +60,7 @@ async function emailData(visit: VisitRow): Promise<SiteVisitEmailData> {
       code: p.code,
       title: p.title,
       url: `${env.siteUrl}/land/${p.slug ?? ""}`,
-      place: [p.locality, p.location?.city].filter(Boolean).join(", ") || null,
+      place: placeLabel(p.locality, p.location?.city) || null,
       // Exact directions only where the property's location is public;
       // otherwise the team shares the meeting point by phone.
       mapsUrl:

@@ -6,7 +6,7 @@ import { type ReactNode, Suspense } from "react";
 
 const base =
   "relative py-2 text-[0.9rem] font-medium transition-colors after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-sand after:transition-opacity";
-const idle = "text-white/85 after:opacity-0 hover:text-sand";
+const idle = "text-white/90 after:opacity-0 hover:text-sand";
 const current = "text-sand after:opacity-100";
 
 /**

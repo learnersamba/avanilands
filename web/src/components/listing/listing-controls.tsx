@@ -8,7 +8,8 @@ import { countListing } from "@/app/listing-actions";
 import { FilterForm } from "@/components/listing/filter-form";
 import type { FilterOptions } from "@/components/listing/filter-labels";
 import { useLang } from "@/i18n/client";
-import { type ListingFilters, listingHref, type Sort, sorts, toQueryString } from "@/lib/listing";
+import { SearchSelect } from "@/components/search-select";
+import { emptyFilters, type ListingFilters, listingHref, type Sort, sorts, toQueryString } from "@/lib/listing";
 
 /** Desktop: filters apply as soon as they change. */
 export function FilterSidebar({ filters, options }: { filters: ListingFilters; options: FilterOptions }) {
@@ -16,14 +17,27 @@ export function FilterSidebar({ filters, options }: { filters: ListingFilters; o
   const { lang, t } = useLang();
   const [pending, startTransition] = useTransition();
   const current = toQueryString(filters);
+  const cleared = { ...emptyFilters, sort: filters.sort };
+  const anyFilter = toQueryString({ ...filters, page: 1 }) !== toQueryString(cleared);
   return (
     <div className="rounded-xl border border-line bg-white p-5">
-      <div className="mb-5 flex items-center justify-between">
+      <div className="mb-5 flex items-center justify-between gap-3">
         <h2 className="font-serif text-xl text-forest">{t.filters.title}</h2>
-        {pending && (
+        {pending ? (
           <span className="flex items-center gap-1.5 text-xs text-muted" role="status">
             <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> {t.filters.updating}
           </span>
+        ) : (
+          anyFilter && (
+            <button
+              type="button"
+              onClick={() => startTransition(() => router.push(listingHref(cleared, undefined, lang), { scroll: false }))}
+              aria-label={t.filters.resetLabel}
+              className="text-sm font-semibold text-forest-light underline-offset-4 hover:underline"
+            >
+              {t.filters.reset}
+            </button>
+          )
         )}
       </div>
       <FilterForm
@@ -150,26 +164,21 @@ export function SortSelect({ filters }: { filters: ListingFilters }) {
   const { lang, t } = useLang();
   const [, startTransition] = useTransition();
   return (
-    <label className="flex items-center gap-2 text-sm">
+    <div className="flex items-center gap-2 text-sm">
       <span className="hidden text-muted sm:inline">{t.filters.sort}</span>
-      <select
-        value={filters.sort}
-        onChange={(event) =>
+      <SearchSelect
+        key={filters.sort}
+        variant="field"
+        label={t.filters.sortLabel}
+        defaultValue={filters.sort}
+        className="w-48"
+        onChange={(value) =>
           startTransition(() =>
-            router.push(listingHref({ ...filters, sort: event.target.value as Sort, page: 1 }, undefined, lang), {
-              scroll: false,
-            }),
+            router.push(listingHref({ ...filters, sort: value as Sort, page: 1 }, undefined, lang), { scroll: false }),
           )
         }
-        aria-label={t.filters.sortLabel}
-        className="rounded-lg border border-line bg-white px-3 py-2.5 text-sm"
-      >
-        {(Object.keys(sorts) as Sort[]).map((value) => (
-          <option key={value} value={value}>
-            {t.filters.sorts[value]}
-          </option>
-        ))}
-      </select>
-    </label>
+        options={(Object.keys(sorts) as Sort[]).map((value) => ({ value, label: t.filters.sorts[value] }))}
+      />
+    </div>
   );
 }
