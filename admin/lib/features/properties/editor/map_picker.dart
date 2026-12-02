@@ -4,8 +4,8 @@ import 'package:latlong2/latlong.dart';
 
 import '../../../core/theme.dart';
 
-/// Visakhapatnam — where the map opens when a property has no pin yet.
-const defaultMapCenter = LatLng(17.6868, 83.2185);
+/// Guntur — where the map opens when a property has no pin yet.
+const defaultMapCenter = LatLng(16.3067, 80.4365);
 
 /// Tap the map to drop the property pin. OpenStreetMap tiles (decision 17).
 class MapPicker extends StatefulWidget {

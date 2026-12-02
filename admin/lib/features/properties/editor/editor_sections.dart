@@ -910,7 +910,7 @@ class LegalSection extends StatelessWidget {
     return OptionalPanel(
       icon: Icons.verified_outlined,
       title: 'Approvals and legal',
-      subtitle: 'DTCP / VMRDA approval, RERA number and title summary.',
+      subtitle: 'DTCP / APCRDA approval, RERA number and title summary.',
       filled: _count([
         form.approvalType == ApprovalType.notApplicable
             ? null

@@ -418,6 +418,7 @@ export const en = {
     highlights: "Highlights",
     aboutLand: "About this land",
     video: "Video",
+    videos: "Videos",
     videoOf: (title: string) => `Video of ${title}`,
     amenities: "Amenities",
     location: "Location",

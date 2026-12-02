@@ -67,6 +67,13 @@ div[lang="te-IN"] {
   background-size: 600px 400px;
 }
 
+/* A soft brass glow from one corner: a calm, clean backdrop for the contact band. */
+.bg-glow {
+  background-image:
+    radial-gradient(ellipse 60% 120% at 100% 0%, rgb(212 175 55 / 0.16), transparent 60%),
+    radial-gradient(ellipse 50% 100% at 0% 100%, rgb(255 255 255 / 0.05), transparent 60%);
+}
+
 :focus-visible {
   /* Dark brass ring plus a light halo, so focus shows on light and dark bands alike. */
   outline: 2px solid var(--color-sand-dark);

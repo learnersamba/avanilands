@@ -22,7 +22,7 @@ export const hero = {
 
 export const trustPoints = [
   { icon: "shield", title: "Clear titles", text: "Every document checked before we list" },
-  { icon: "stamp", title: "Approved layouts", text: "DTCP, VMRDA and RERA where applicable" },
+  { icon: "stamp", title: "Approved layouts", text: "DTCP, APCRDA and RERA where applicable" },
   { icon: "handshake", title: "No brokers", text: "You deal with us directly" },
   { icon: "map", title: "Site visits arranged", text: "We show you the land in person" },
 ] as const;
@@ -54,7 +54,7 @@ export const verificationChecks = [
   "Title deed and link documents traced back at least 30 years",
   "Encumbrance certificate (EC) — no loans or disputes on the land",
   "Survey number, extent and boundaries matched with revenue records",
-  "Layout and building approvals (DTCP / VMRDA / RERA) where they apply",
+  "Layout and building approvals (DTCP / APCRDA / RERA) where they apply",
   "Physical inspection: access road, water and power on site",
 ];
 

@@ -145,7 +145,14 @@ export function HomeView({
       {types.length > 0 && (
         <section aria-label={h.browseByType} className="relative z-10 -mt-16">
           <Container>
-            <ul className="load-stagger grid grid-cols-2 overflow-hidden rounded-xl border border-line bg-white shadow-[0_20px_40px_-28px_rgba(11,59,46,0.5)] sm:grid-cols-4 sm:divide-x sm:divide-line">
+            {/* As many columns as there are types (up to 4), so a short list still fills the row. */}
+            <ul
+              className={`load-stagger grid overflow-hidden rounded-xl border border-line bg-white shadow-[0_20px_40px_-28px_rgba(11,59,46,0.5)] sm:divide-x sm:divide-line ${
+                ["grid-cols-1", "grid-cols-2", "grid-cols-2 sm:grid-cols-3", "grid-cols-2 sm:grid-cols-4"][
+                  Math.min(types.length, 4) - 1
+                ]
+              }`}
+            >
               {types.slice(0, 4).map((type) => {
                 const Icon = typeIcon(type.slug);
                 const count = typeCounts?.[type.seo_slug];

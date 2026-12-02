@@ -14,7 +14,7 @@ export async function SiteFooter({ lang }: { lang: Lang }) {
   const { t, lp } = i18n(lang);
   const hasContact = Boolean(settings.phone || settings.email || settings.address);
   return (
-    <footer className="bg-contours bg-forest-dark text-white/85">
+    <footer className="border-t border-white/10 bg-forest-dark text-white/85">
       <Container className={`grid gap-10 py-14 sm:grid-cols-2 ${hasContact ? "lg:grid-cols-4" : "lg:grid-cols-[1.4fr_1fr_1fr]"}`}>
         <div className="space-y-4">
           <Logo name={settings.company_name} descriptor={settings.tagline} lang={lang} />

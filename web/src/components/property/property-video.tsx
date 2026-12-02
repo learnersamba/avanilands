@@ -1,8 +1,18 @@
 "use client";
 
 import { Play } from "lucide-react";
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useLang } from "@/i18n/client";
+
+/*
+ * Stopping playback when the visitor leaves the page.
+ *
+ * Next.js (Cache Components) doesn't remove a page on navigation: it hides
+ * it with React's <Activity> so going back is instant. A hidden page's DOM
+ * stays in the document, so a playing video would keep playing (and be
+ * heard) behind the next page. Activity runs effect cleanups when it hides a
+ * page, so both players stop themselves there.
+ */
 
 /**
  * YouTube "lite" player: shows the thumbnail and loads YouTube's player
@@ -11,9 +21,23 @@ import { useLang } from "@/i18n/client";
 export function YouTubeVideo({ id, title }: { id: string; title: string }) {
   const { t } = useLang();
   const [playing, setPlaying] = useState(false);
+  const frame = useRef<HTMLIFrameElement>(null);
+
+  // Page hidden (or the player removed): stop the sound at once by emptying
+  // the frame, then go back to the thumbnail for when the page is shown again.
+  useLayoutEffect(() => {
+    if (!playing) return;
+    const player = frame.current;
+    return () => {
+      if (player) player.src = "about:blank";
+      setPlaying(false);
+    };
+  }, [playing]);
+
   if (playing) {
     return (
       <iframe
+        ref={frame}
         src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1`}
         title={title}
         allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
@@ -45,8 +69,16 @@ export function YouTubeVideo({ id, title }: { id: string; title: string }) {
 }
 
 export function UploadedVideo({ src, poster, title }: { src: string; poster?: string; title: string }) {
+  const video = useRef<HTMLVideoElement>(null);
+
+  // Page hidden: pause (the place in the video is kept for coming back).
+  useLayoutEffect(() => {
+    const player = video.current;
+    return () => player?.pause();
+  }, []);
+
   return (
-    <video controls preload="none" poster={poster} className="aspect-video w-full rounded-xl bg-ink" aria-label={title}>
+    <video ref={video} controls preload="none" poster={poster} className="aspect-video w-full rounded-xl bg-ink" aria-label={title}>
       <source src={src} type="video/mp4" />
     </video>
   );

@@ -77,6 +77,10 @@ export function SearchSelect({
     };
   }, [open, variant]);
 
+  // Close when the page is left: Next.js keeps the old page hidden (not
+  // removed), and the open list is drawn outside it, so it would stay on screen.
+  useLayoutEffect(() => () => setOpen(false), []);
+
   // Close when clicking anywhere else.
   useEffect(() => {
     if (!open) return;

@@ -311,8 +311,10 @@ async function PropertyContent({ params, lang }: { params: Params; lang: Lang })
           )}
 
           {page.videos.length > 0 && (
-            <Section title={pp.video}>
-              {page.videos.slice(0, 1).map((video) =>
+            <Section title={page.videos.length > 1 ? pp.videos : pp.video}>
+              {/* Every video the admin added: one wide, or two side by side. */}
+              <div className={page.videos.length > 1 ? "grid gap-4 sm:grid-cols-2" : ""}>
+              {page.videos.map((video) =>
                 video.kind === "youtube" && video.youtube_id ? (
                   <YouTubeVideo key={video.id} id={video.youtube_id} title={video.title ?? pp.videoOf(p.title)} />
                 ) : (
@@ -324,6 +326,7 @@ async function PropertyContent({ params, lang }: { params: Params; lang: Lang })
                   />
                 ),
               )}
+              </div>
             </Section>
           )}
 

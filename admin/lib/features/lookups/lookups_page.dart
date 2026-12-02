@@ -524,7 +524,7 @@ class _LocationDialogState extends ConsumerState<_LocationDialog> {
                   validator: (value) =>
                       RegExp(r'^[a-z0-9]+(-[a-z0-9]+)*$').hasMatch(value ?? '')
                       ? null
-                      : 'Use e.g. "visakhapatnam".',
+                      : 'Use e.g. "guntur".',
                 ),
                 const SizedBox(height: 12),
                 TextFormField(

@@ -725,7 +725,7 @@ Future<void> _editBanner(
                   maxLength: 300,
                   decoration: const InputDecoration(
                     labelText: 'Link (optional)',
-                    hintText: '/land-for-sale/vizianagaram or https://…',
+                    hintText: '/land-for-sale/guntur or https://…',
                   ),
                 ),
                 TextField(

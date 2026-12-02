@@ -427,6 +427,7 @@ export const te: Dict = {
     highlights: "ప్రత్యేకతలు",
     aboutLand: "ఈ భూమి గురించి",
     video: "వీడియో",
+    videos: "వీడియోలు",
     videoOf: (title: string) => `${title} వీడియో`,
     amenities: "సౌకర్యాలు",
     location: "ప్రదేశం",
