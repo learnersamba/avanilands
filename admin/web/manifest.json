@@ -1,11 +1,11 @@
 {
-    "name": "Avanilands Admin",
-    "short_name": "Avanilands",
+    "name": "AVANILANDS Admin",
+    "short_name": "AVANILANDS",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#1F4D3A",
-    "theme_color": "#1F4D3A",
-    "description": "Avanilands staff admin panel.",
+    "background_color": "#0B3B2E",
+    "theme_color": "#0B3B2E",
+    "description": "AVANILANDS staff admin panel.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

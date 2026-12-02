@@ -52,7 +52,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     final notice = _error ?? (auth is SignedOut ? auth.message : null);
     return AuthLayout(
       title: 'Sign in',
-      subtitle: 'For Avanilands staff only.',
+      subtitle: 'For AVANILANDS staff only.',
       child: AutofillGroup(
         child: Form(
           key: _formKey,

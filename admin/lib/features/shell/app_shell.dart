@@ -11,6 +11,7 @@ import '../dashboard/dashboard_repository.dart';
 import '../enquiries/enquiry_alerts.dart';
 import '../notifications/notifications_repository.dart';
 import '../properties/properties_repository.dart';
+import '../../core/widgets/brand_lockup.dart';
 import '../../core/widgets/brand_mark.dart';
 import '../../core/widgets/landscape.dart';
 import '../../core/widgets/common.dart';
@@ -141,7 +142,7 @@ class _Sidebar extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFF0A4E3B), Color(0xFF053A2C)],
+          colors: [BrandColors.forest, BrandColors.forestDark],
         ),
       ),
       child: Stack(
@@ -169,33 +170,15 @@ class _Sidebar extends StatelessWidget {
                         ? MainAxisAlignment.center
                         : MainAxisAlignment.start,
                     children: [
-                      const BrandMark(size: 38, onDark: true),
-                      if (!compact) ...[
-                        const SizedBox(width: 12),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'AVANILANDS',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 18,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 1.6,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              'Plots · Sites · Investments',
-                              style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.62),
-                                fontSize: 11,
-                                letterSpacing: 0.3,
-                              ),
-                            ),
-                          ],
+                      if (compact)
+                        const BrandMark(size: 38, onDark: true)
+                      else
+                        const Flexible(
+                          child: BrandLockup(
+                            subtitle: BrandLockup.tagline,
+                            onDark: true,
+                          ),
                         ),
-                      ],
                     ],
                   ),
                 ),

@@ -1,13 +1,20 @@
 import 'package:flutter/material.dart';
 
-/// Placeholder brand palette (docs/03-design.md §2) until the final branding.
+/// AVANILANDS brand palette (brand kit, Nov 2026 — same as the website).
 abstract final class BrandColors {
-  static const forest = Color(0xFF1F4D3A);
-  static const forestDark = Color(0xFF163A2B);
-  static const sand = Color(0xFFC8A15A);
-  static const paper = Color(0xFFFAF8F3);
-  static const ink = Color(0xFF1E2422);
-  static const line = Color(0xFFE4DFD3);
+  /// Primary Forest Green, the dominant brand colour.
+  static const forest = Color(0xFF0B3B2E);
+  static const forestDark = Color(0xFF072A21);
+
+  /// Gold for accents and labels on light backgrounds: a deeper shade of the
+  /// brand gold so text stays readable on white.
+  static const sand = Color(0xFFB8921F);
+
+  /// Premium Gold (#D4AF37): the logo and gold on dark green.
+  static const gold = Color(0xFFD4AF37);
+  static const paper = Color(0xFFF8F6ED);
+  static const ink = Color(0xFF2B2B2B);
+  static const line = Color(0xFFE5E2D8);
 
   // Dashboard design tones, shared by every page.
   static const cream = Color(0xFFF7F5EF);
@@ -163,7 +170,7 @@ ThemeData buildTheme() {
         surfaceTintColor: WidgetStatePropertyAll(Colors.transparent),
       ),
     ),
-    drawerTheme: const DrawerThemeData(backgroundColor: Color(0xFF0A4E3B)),
+    drawerTheme: const DrawerThemeData(backgroundColor: BrandColors.forest),
     listTileTheme: const ListTileThemeData(
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.all(Radius.circular(12)),

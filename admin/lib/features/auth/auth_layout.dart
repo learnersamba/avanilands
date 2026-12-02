@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme.dart';
-import '../../core/widgets/brand_mark.dart';
+import '../../core/widgets/brand_lockup.dart';
 
 /// Centered card used by the sign-in, reset and set-password screens.
 class AuthLayout extends StatelessWidget {
@@ -66,36 +66,9 @@ class _Lockup extends StatelessWidget {
   const _Lockup();
 
   @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        const BrandMark(),
-        const SizedBox(width: 10),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'AVANILANDS',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                color: BrandColors.forest,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 2,
-                height: 1.1,
-              ),
-            ),
-            Text(
-              'Admin panel',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: BrandColors.ink.withValues(alpha: 0.6),
-                letterSpacing: 0.5,
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => const Center(
+    child: BrandLockup(subtitle: 'Admin panel', markSize: 44, fontSize: 22),
+  );
 }
 
 /// Inline message box (error or info) shown above a form.
