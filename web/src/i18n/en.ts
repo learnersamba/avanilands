@@ -39,7 +39,6 @@ export const en = {
     terms: "Terms",
     privacy: "Privacy",
     disclaimer: "Disclaimer",
-    englishOnly: "",
     cookieChoices: "Cookie choices",
   },
 
@@ -107,6 +106,15 @@ export const en = {
     title: "Something went wrong",
     text: "Please try again. If it keeps happening, call or WhatsApp us.",
     retry: "Try again",
+  },
+
+  legal: {
+    terms: "Terms of use",
+    privacy: "Privacy policy",
+    disclaimer: "Disclaimer",
+    translationNote: "",
+    partlyEnglish: "",
+    readEnglish: "",
   },
 
   consent: {

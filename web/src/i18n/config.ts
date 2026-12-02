@@ -13,11 +13,8 @@ export const languageNames: Record<Lang, string> = { en: "English", te: "తె�
 export const languageTags: Record<Lang, string> = { en: "en-IN", te: "te-IN" };
 export const ogLocales: Record<Lang, string> = { en: "en_IN", te: "te_IN" };
 
-/**
- * Pages that exist in English only: legal text (not machine-translated),
- * customer accounts and bookings (switched off), admin previews.
- */
-const englishOnly = ["/terms", "/privacy", "/disclaimer", "/account", "/book", "/preview"];
+/** Pages that exist in English only: customer accounts and bookings (switched off), admin previews. */
+const englishOnly = ["/account", "/book", "/preview"];
 
 function isEnglishOnly(path: string): boolean {
   return englishOnly.some((prefix) => path === prefix || path.startsWith(`${prefix}/`) || path.startsWith(`${prefix}?`));

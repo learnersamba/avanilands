@@ -14,12 +14,14 @@ A "తెలుగు" / "English" button in the header (phones too) opens the s
 - **Property type names** (Residential Plot, Agricultural Land …): Telugu names in
   `web/src/i18n/terms.ts`; a new type not listed there shows in English.
 - **Messages from the enquiry and site-visit forms**: Telugu in `web/src/i18n/messages.ts`.
+- **Terms, Privacy and Disclaimer**: Telugu in `web/src/i18n/legal-te.ts`, matched section by section
+  to the English text published in the admin. A section edited in the admin shows in English on the
+  Telugu page (with a note) until its Telugu is added there. Telugu legal pages say the English text
+  applies if the two ever differ. Have the legal advisor's final wording translated the same way.
 
 ## What stays in English
 
 - Property titles, descriptions, highlights, place names, amenities (entered in the admin).
-- Terms, Privacy and Disclaimer (legal text is not machine-translated); Telugu pages link to them
-  marked "(ఇంగ్లీష్‌లో)".
 - Emails sent to customers and the sales team.
 - Enquiries keep whatever the customer typed (the default message is in Telugu on Telugu pages).
 

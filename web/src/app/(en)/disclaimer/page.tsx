@@ -1,10 +1,7 @@
-import type { Metadata } from "next";
+import { LegalPage, legalMetadata } from "@/components/legal-page";
 
-import { LegalPage } from "@/components/legal-page";
-import { getSiteContent } from "@/lib/data";
+export const metadata = legalMetadata("disclaimer", "en");
 
-export const metadata: Metadata = { title: "Disclaimer" };
-
-export default async function DisclaimerPage() {
-  return <LegalPage content={(await getSiteContent()).legal.disclaimer} path="/disclaimer" />;
+export default function DisclaimerPage() {
+  return <LegalPage page="disclaimer" lang="en" />;
 }

@@ -7,7 +7,8 @@ import { en } from "@/i18n/en";
 import { translateMessage } from "@/i18n/messages";
 import { te } from "@/i18n/te";
 import { typeName } from "@/i18n/terms";
-import { defaultContent, defaultFaqs } from "@/lib/content";
+import { legalSectionCounts, localizeLegal } from "@/i18n/legal-te";
+import { defaultContent, defaultFaqs, type LegalContent } from "@/lib/content";
 import { formatArea, formatRupeesShort } from "@/lib/format";
 import { listingHref, emptyFilters } from "@/lib/listing";
 
@@ -29,7 +30,7 @@ describe("Telugu text", () => {
     expect(keys(te).sort()).toEqual(keys(en).sort());
   });
 
-  it("has no empty text (except the 'in English' note, which English doesn't need)", () => {
+  it("has no empty text", () => {
     const empty = keys(te).filter((key) => {
       const value = key.split(".").reduce<unknown>((node, part) => (node as Record<string, unknown>)[part], te);
       return value === "";
@@ -59,8 +60,8 @@ describe("addresses", () => {
     expect(localePath("te", "/?x=1")).toBe("/te?x=1");
   });
 
-  it("keeps legal and switched-off pages in English, and outside links as they are", () => {
-    expect(localePath("te", "/privacy")).toBe("/privacy");
+  it("keeps switched-off pages in English, and outside links as they are", () => {
+    expect(localePath("te", "/privacy")).toBe("/te/privacy");
     expect(localePath("te", "/book/AL-0001")).toBe("/book/AL-0001");
     expect(localePath("te", "tel:+919999999999")).toBe("tel:+919999999999");
     expect(localePath("te", "https://wa.me/91")).toBe("https://wa.me/91");
@@ -143,5 +144,51 @@ describe("starting website text", () => {
     expect(faqs.filter((faq) => faq.answer.startsWith("PLACEHOLDER")).length).toBe(2);
     const edited = localizeFaqs([{ ...defaultFaqs[0], answer: "Changed." }], "te");
     expect(edited[0].answer).toBe("Changed.");
+  });
+});
+
+describe("legal pages", () => {
+  const telugu = /[\u0C00-\u0C7F]/;
+
+  it("have a Telugu version of every starting section", () => {
+    for (const page of ["terms", "privacy", "disclaimer"] as const) {
+      expect(legalSectionCounts[page]).toBe(defaultContent.legal[page].sections.length);
+      const te = localizeLegal(page, defaultContent.legal[page], "te");
+      expect(te.translated).toBe(true);
+      expect(te.title).toMatch(telugu);
+      for (const section of te.sections) {
+        expect(section.heading).toMatch(telugu);
+        expect(section.text).toMatch(telugu);
+      }
+    }
+  });
+
+  it("translate the earlier privacy policy that is still published", () => {
+    const earlier: LegalContent = {
+      title: "Privacy policy",
+      final: false,
+      sections: [
+        {
+          heading: "What we collect",
+          text: "When you send an enquiry we keep your name, phone number, optional email and message, and which property you asked about.",
+        },
+        {
+          heading: "Website statistics",
+          text: defaultContent.legal.privacy.sections.find((s) => s.heading === "Website statistics")!.text,
+        },
+        { heading: "Your choices", text: "You can ask us to see, correct or delete your details at any time using the contact page." },
+      ],
+    };
+    const te = localizeLegal("privacy", earlier, "te");
+    expect(te.translated).toBe(true);
+    expect(te.sections.every((s) => telugu.test(s.text))).toBe(true);
+  });
+
+  it("keep an edited section in English and say so", () => {
+    const edited = { ...defaultContent.legal.terms, sections: [{ heading: "New", text: "Our lawyer's words." }] };
+    const te = localizeLegal("terms", edited, "te");
+    expect(te.translated).toBe(false);
+    expect(te.sections[0].text).toBe("Our lawyer's words.");
+    expect(localizeLegal("terms", edited, "en").sections[0].text).toBe("Our lawyer's words.");
   });
 });

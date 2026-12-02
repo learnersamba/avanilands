@@ -40,7 +40,7 @@ const noSubscription = () => () => {};
  * Browsers that send Global Privacy Control are not asked and not tracked.
  */
 export function Marketing({ pixelId, enabled }: Props) {
-  const { t } = useLang();
+  const { t, lp } = useLang();
   // /te pages follow the same rules as their English addresses.
   const pathname = englishPath(usePathname());
   const params = useSearchParams();
@@ -105,7 +105,7 @@ export function Marketing({ pixelId, enabled }: Props) {
       <p className="mt-2 text-sm leading-relaxed text-ink/80">
         {t.consent.text2Before} <strong className="font-medium">{t.consent.cookieChoices}</strong>{" "}
         {t.consent.text2After}{" "}
-        <Link href="/privacy" hrefLang="en" className="font-medium text-forest underline">
+        <Link href={lp("/privacy")} className="font-medium text-forest underline">
           {t.consent.privacy}
         </Link>
       </p>

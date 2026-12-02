@@ -12,8 +12,6 @@ import { i18n, type Lang } from "@/i18n";
 export async function SiteFooter({ lang }: { lang: Lang }) {
   const [settings, locations] = await Promise.all([getSiteSettings(), getLocations()]);
   const { t, lp } = i18n(lang);
-  // Legal pages are in English only; say so on Telugu pages.
-  const english = t.footer.englishOnly ? ` ${t.footer.englishOnly}` : "";
   return (
     <footer className="bg-contours bg-forest-dark text-white/80">
       <Container className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
@@ -80,12 +78,12 @@ export async function SiteFooter({ lang }: { lang: Lang }) {
             )}
           </div>
           <nav aria-label={t.footer.legal} className="flex flex-wrap gap-x-5">
-            <Link href="/terms" hrefLang="en" className="inline-block py-1.5 hover:text-sand">{t.footer.terms}{english}</Link>
-            <Link href="/privacy" hrefLang="en" className="inline-block py-1.5 hover:text-sand">{t.footer.privacy}{english}</Link>
+            <Link href={lp("/terms")} className="inline-block py-1.5 hover:text-sand">{t.footer.terms}</Link>
+            <Link href={lp("/privacy")} className="inline-block py-1.5 hover:text-sand">{t.footer.privacy}</Link>
             {settings.meta_ads_enabled && process.env.NEXT_PUBLIC_META_PIXEL_ID && (
               <CookieChoicesButton className="inline-block py-1.5 hover:text-sand" label={t.footer.cookieChoices} />
             )}
-            <Link href="/disclaimer" hrefLang="en" className="inline-block py-1.5 hover:text-sand">{t.footer.disclaimer}{english}</Link>
+            <Link href={lp("/disclaimer")} className="inline-block py-1.5 hover:text-sand">{t.footer.disclaimer}</Link>
           </nav>
         </Container>
       </div>

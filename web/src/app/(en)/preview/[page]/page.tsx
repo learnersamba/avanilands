@@ -145,7 +145,7 @@ async function Preview({
       {page === "about" && <AboutView content={content} />}
       {page === "faq" && <FaqView faqs={(faqs ?? []) as Faq[]} />}
       {(page === "terms" || page === "privacy" || page === "disclaimer") && (
-        <LegalPage content={content.legal[page]} path={`/${page}`} />
+        <LegalPage page={page} lang="en" preview={content.legal[page]} />
       )}
     </>
   );

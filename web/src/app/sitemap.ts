@@ -9,7 +9,7 @@ type Entry = Omit<MetadataRoute.Sitemap[number], "url" | "alternates">;
 /**
  * /sitemap.xml: main pages, every published property and every landing page
  * with land on sale — each in English and Telugu (/te), linked to each other
- * so search engines show the right language. Legal pages are English only.
+ * so search engines show the right language.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [properties, combos] = await Promise.all([getSitemapProperties(), getLandingCombos()]);
@@ -35,10 +35,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...["/locations", "/about", "/contact", "/faq"].flatMap((path) =>
       both(path, { changeFrequency: "monthly", priority: 0.5 }),
     ),
-    ...["/terms", "/privacy", "/disclaimer"].map((path) => ({
-      url: url(path),
-      changeFrequency: "yearly" as const,
-      priority: 0.2,
-    })),
+    ...["/terms", "/privacy", "/disclaimer"].flatMap((path) => both(path, { changeFrequency: "yearly", priority: 0.2 })),
   ];
 }
